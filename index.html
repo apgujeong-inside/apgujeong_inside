@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" style="--cmp-lift: 0px;"><head>
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>압구정 재건축 매물 브리핑</title>
@@ -8536,6 +8538,10 @@ async function exportHTML(){
     const TMARK='/*__LTP'+'_DATA__*/';
     const tsi=html.indexOf(TMARK);
     if(tsi>=0){ const tse=html.indexOf('];', tsi); if(tse>=0){ html = html.slice(0,tsi) + TMARK + 'const LTP=' + ltpJSON + html.slice(tse+1); } }
+    // 파일에 구워진 데이터 기준 시각(불러온 데이터: ...)도 현재 데이터 시각으로 갱신한다
+    { const _st=$('bDataStamp'); if(_st && _st.textContent){
+        const _esc=_st.textContent.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        html = html.replace(/(<span class="cnt" id="bDataStamp">)[\s\S]*?(<\/span>)/, (m0,a,b)=>a+_st.textContent+b); } }
     // 매물검색 탭은 '검색 전' 상태로 저장한다(렌더된 표를 그대로 굳히면 파일이 커지고 느려짐)
     html = html.replace(/(<table class="dv-table" id="lsTable"[^>]*>[\s\S]*?<\/thead>)[\s\S]*?(<\/table>)/,'$1<tbody></tbody>$2');
     html = html.replace(/<div id="lsCards">[\s\S]*?(?=\n\s*<\/div>\s*\n\s*<div class="bsec lsec-fold" id="lsSumOthSec")/,'<div id="lsCards"></div>');
@@ -8688,6 +8694,20 @@ function restoreLive(){
     ['apgu_brief_live','apgu_brief_live_v2'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
     const raw=localStorage.getItem(LS_KEY); if(!raw) return false;
     const p=JSON.parse(raw);
+    /* 파일에 구워진 데이터 기준 시각보다 브라우저 저장본이 오래됐으면(=새 파일을 올렸는데 예전 저장본이 가리는 경우)
+       저장본을 버리고 파일의 최신 데이터를 쓴다. 저장본이 더 최신(엑셀을 직접 불러온 경우)일 때만 복원한다. */
+    try{
+      const _se=$('bDataStamp'), _m=_se && _se.textContent.match(/불러온 데이터:\s*(\d{4})\.(\d{1,2})\.(\d{1,2})\s+(\d{1,2}):(\d{2})/);
+      if(_m){
+        const bakedMin=Math.floor(new Date(+_m[1],+_m[2]-1,+_m[3],+_m[4],+_m[5]).getTime()/60000);
+        const storedMin=Math.floor(new Date(p.ts).getTime()/60000);
+        if(!(storedMin>bakedMin)){
+          localStorage.removeItem(LS_KEY);
+          console.info('[압구정] 저장된 데이터가 파일 데이터보다 오래되어 무시했습니다. 파일의 최신 데이터를 사용합니다.');
+          return false;
+        }
+      }
+    }catch(_e){}
     if(p.deals) BRIEF.deals=p.deals;
     lgapClear();
     if(p.quotes) BRIEF.quotes=p.quotes;
