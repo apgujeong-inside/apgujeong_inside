@@ -1,0 +1,81 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>압구정 인사이드 데이타랩</title>
+<style>
+body{margin:0;font-family:Pretendard,system-ui,sans-serif;color:#0B2E3B;background:#F2EFE6;font-variant-numeric:tabular-nums}
+header,footer{background:#0B2E3B;color:#F2EFE6;padding:16px}header h1{margin:0;font-size:21px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fff}
+button,select,input{font:inherit;padding:8px 10px;border:1px solid #E2DED2;border-radius:8px;background:#fff;color:inherit;white-space:nowrap}
+button.on{background:#0B2E3B;color:#fff}
+main{max-width:900px;margin:auto;padding:10px}
+section{background:#fff;border:1px solid #E2DED2;border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;border-left:4px solid #12796F;padding-left:8px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}label{font-size:13px}label>*{display:block;margin-top:3px}
+.sc{overflow-x:auto;max-height:420px}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{padding:6px;border-bottom:1px solid #E2DED2;text-align:right}th{background:#FFFBF4;position:sticky;top:0}
+ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;font-size:12px}li{padding:6px 8px;border:1px solid #E2DED2;border-radius:6px}li.done{background:#E2DED2}li.now{border:2px solid #B98900;font-weight:800}
+.total{background:#0B2E3B;color:#fff;border-radius:12px;padding:14px;line-height:1.8}
+.bar{display:inline-block;height:9px;background:#7C8A91;margin-right:6px}.best .bar{background:#B98900}.note{font-size:12px;color:#6B5A32}
+iframe{width:100%;height:80vh;border:0;background:#fff}
+</style></head><body>
+<header><h1>압구정 인사이드 데이타랩</h1><div id="asof"></div></header><nav id="nav"></nav><main id="m">데이터를 불러오는 중…</main>
+<footer>압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
+<script>
+let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
+const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const opt=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k==v?' selected':''}>${t}</option>`).join('');
+const table=(h,r)=>`<div class="sc"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')||`<tr><td colspan="${h.length}">자료가 없습니다.</td></tr>`}</table></div>`;
+const tr=(a,c='')=>`<tr class="${c}">${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+// deals: 0구역 1단지 2계약일 3평 4동 5층 6매매가 7공시가 8유형(2=해제) 9지분평 10지분평당가 11전용 12공개일
+function zone(z){
+ const Zd=D.zones[z],S=D.stages,st=S.zones[z];
+ const U=Zd.u.split(';').map(s=>{const[d,h,i,g]=s.split(','),b=Zd.b[i];return{d,h,g:+g,n:Zd.n[b[0]],area:b[1],land:b[2],py:b[3]}});
+ $('#m').innerHTML=
+ sec('1. 재건축 진행 단계',`<ol>${S.steps.map((s,i)=>`<li class="${i<st.now?'done':i==st.now?'now':''}">${s}</li>`).join('')}</ol><p><b>${S.steps[st.now]}</b> 단계 · ${st.memo}</p><p class="note">${S.asof} 기준. 회색은 지난 단계, 노란 테두리는 현재 단계입니다.</p>`)+
+ sec('2. 평형 · 동 · 호 기본정보',`<div class="row"><label>평형<select id="py"></select></label><label>단지<select id="cx"></select></label><label>동<select id="dg"></select></label><label>호<select id="ho"></select></label></div><div id="info"></div>`)+
+ sec('3. 거래 조회',`<div class="row" id="kind"><button data-k="d" class="on">실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div id="list"></div>`)+
+ sec('4. 매수 예상 비용',calcHTML(z));
+ const set=(id,vals,lab=x=>x)=>{const e=$(id),old=e.value;e.innerHTML=opt(vals.map(v=>[v,lab(v)]),old)};
+ const uniq=a=>[...new Set(a)].sort((a,b)=>String(a).localeCompare(b,'ko',{numeric:true}));
+ const pick=()=>{set('#py',uniq(U.map(u=>u.py)),v=>v+'평');let a=U.filter(u=>u.py==$('#py').value);
+  set('#cx',uniq(a.map(u=>u.n)));a=a.filter(u=>u.n==$('#cx').value);set('#dg',uniq(a.map(u=>u.d)),v=>v+'동');a=a.filter(u=>u.d==$('#dg').value);
+  set('#ho',uniq(a.map(u=>u.h)),v=>v+'호');const u=a.find(u=>u.h==$('#ho').value);
+  $('#info').innerHTML=table(['평형','전용면적','대지지분','공시가격'],[tr([u.py+'평',f(u.area)+'㎡',f(u.land)+'평',f(u.g)+'억'])])};
+ ['#py','#cx','#dg','#ho'].forEach(i=>$(i).onchange=pick);pick();
+ const list=k=>{if(k=='d')$('#list').innerHTML=table(['계약일','단지','평','동','층','매매가(억)','지분평당','배수'],D.deals.filter(d=>d[0]==z).map(d=>tr([d[2]+(d[8]==2?' 해제':''),d[1],d[3],d[4],d[5],f(d[6]),f(d[10]),f(d[6]/d[7])])));
+  else{const a=(k=='p'?D.permits.filter(r=>r[4]=='ok'):D.pledges).filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2]));$('#list').innerHTML=table(['일자','단지','주소·비고'],a.map(r=>tr([r[2],r[1],r[6]||''])))}};
+ $('#kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...$('#kind').children].forEach(b=>b.classList.toggle('on',b==e.target));list(k)};list('d');
+ calcRun(z);
+}
+function calcHTML(z){const c=D.calc['z'+z];
+ return `<div class="row">${c?`<label>보유(종전) 평형<select id="prev">${opt(c.prev.map((p,i)=>[i,p.g+' '+p.label]),0)}</select></label><label>희망 분양 평형<select id="unit">${opt(c.units.map((u,i)=>[i,u.short+' '+(u.sub||'')]),0)}</select></label>`:''}
+ <label>매매가(억)<input id="price" type="number" step="0.5" value="60"></label><label>종전자산 추정(억)<input id="val" type="number" step="0.01"></label><label>비례율(%)<input id="bp" type="number" step="0.01" value="${c?c.bp:''}"></label><label>조합원 분양가(억)<input id="sale" type="number" step="0.01"></label><label>취득세 등(%)<input id="tax" type="number" step="0.1" value="3.5"></label><label>중개보수(%)<input id="fee" type="number" step="0.1" value="0.7"></label></div><div class="total" id="out"></div><p class="note">${c?c.survey:'이 구역은 파일에 조합 발표 자료가 없습니다. 값을 직접 넣어 계산해 주세요.'}<br>추정치이며 감정평가·관리처분에서 달라집니다. 취득세는 주택 수·면적·멸실 여부에 따라 다르고, 중개보수 부가세·보유세·이주비 이자·재건축부담금은 빠져 있습니다.${z=='5'?'<br>5구역 종전가액은 감정평가가 아닌 KB시세(2026.06) 기준입니다.':''}</p>`}
+function calcRun(z){const c=D.calc['z'+z],v=i=>parseFloat($(i).value);
+ const load=()=>{if(c){$('#val').value=c.prev[$('#prev').value].val/1e5;$('#sale').value=c.units[$('#unit').value].price/1e5}run()};
+ const run=()=>{const P=v('#price'),r=v('#val')*v('#bp')/100,d=v('#sale')-r,t=P*v('#tax')/100,b=P*v('#fee')/100;
+  $('#out').innerHTML=isFinite(d+t+b)?`권리가액 ${f(r)}억<br>${d<0?'예상 환급금':'예상 분담금'} ${f(Math.abs(d))}억<br>취득세 등 ${f(t)}억 · 중개보수 ${f(b)}억<br><b style="font-size:20px">총 예상 비용 ${f(P+t+b+d)}억</b>`:'값을 모두 입력하면 계산됩니다.'};
+ ['#price','#val','#bp','#sale','#tax','#fee'].forEach(i=>$(i).oninput=run);if(c){$('#prev').onchange=$('#unit').onchange=load}load();
+}
+function compare(){
+ $('#m').innerHTML=sec('구역 경쟁력 비교',`<div class="row"><label>평형대<select id="band">${opt([[30,'30평대'],[40,'40평대'],[50,'50평대'],[60,'60평 이상']],30)}</select></label><label>기준<select id="met">${opt([['p','평균 매매가(억)'],['j','대지지분 평당가(억)'],['m','공시가 배수'],['g','평균 공시가(억)']],'j')}</select></label></div><div id="cmp"></div>`);
+ const get={p:d=>d[6],j:d=>d[6]/d[9],m:d=>d[6]/d[7],g:d=>d[7]};
+ const run=()=>{const b=+$('#band').value,k=$('#met').value;
+  const a=D.deals.filter(d=>d[8]!=2&&(b==60?d[3]>=60:d[3]>=b&&d[3]<b+10)&&d[6]&&d[7]&&d[9]);
+  const ys=[...new Set(a.map(d=>d[2].slice(0,4)))].sort().slice(-5);
+  const from=new Date(Date.parse(D.asof)-365*864e5).toISOString().slice(0,10);
+  const rows=Z.map(z=>{const q=a.filter(d=>d[0]==z),r=q.filter(d=>d[2]>=from);return{z,q,r,x:avg(r.map(get[k]))}});
+  const max=Math.max(...rows.map(r=>r.x||0)),vals=rows.filter(r=>r.x).map(r=>r.x),min=Math.min(...vals);
+  $('#cmp').innerHTML='<h2>최근 12개월</h2>'+table(['구역','건수','비교값'],rows.map(r=>tr([r.z+'구역',r.r.length,r.x?`<span class="bar" style="width:${r.x/max*140}px"></span>${f(r.x)}`:'거래 없음'],k!='g'&&r.x==min?'best':'')))+
+  '<h2 style="margin-top:14px">연도별 평균</h2>'+table(['구역',...ys],rows.map(r=>tr([r.z+'구역',...ys.map(y=>{const s=r.q.filter(d=>d[2].startsWith(y));return s.length?`${f(avg(s.map(get[k])))} (${s.length})`:'-'})])))+
+  '<p class="note">괄호는 거래 건수, 해제 거래는 제외합니다. 노란 막대는 비교값이 가장 낮은 구역입니다. 건수가 적으면 평균이 크게 흔들리고, 동·층·분담금 차이는 반영되지 않습니다.</p>'};
+ $('#band').onchange=$('#met').onchange=run;run();
+}
+function legacy(key){
+ $('#m').innerHTML='<iframe id="fr" src="legacy.html"></iframe>';
+ $('#fr').onload=e=>{try{const d=e.target.contentDocument,b=d.querySelector(`#tabs [data-z="${key}"]`);b.click();d.querySelector('#tabs').style.display='none'}catch(x){}};
+}
+const tabs=[...Z.map(z=>[z,z+'구역']),['c','실거래 비교'],['tax','부동산세금'],['check','지위승계 체크']];
+function go(k){tab=k;$('#nav').innerHTML=tabs.map(([k,t])=>`<button data-t="${k}" class="${k==tab?'on':''}">${t}</button>`).join('');
+ if(Z.includes(k))zone(k);else if(k=='c')compare();else legacy(k)}
+$('#nav').onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;$('#asof').textContent='데이터 기준일 '+D.asof;go('1')}).catch(()=>$('#m').textContent='data.json을 불러오지 못했습니다. 세 파일을 같은 폴더에 올린 뒤 웹 주소로 열어 주세요.');
+</script></body></html>
