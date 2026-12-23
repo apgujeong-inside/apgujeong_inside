@@ -11,7 +11,7 @@ function convert(XLSX,old,db,yak){
   let U=(units[q]||[]).filter(u=>Math.abs(u.a-a)<.05&&(dong=='-'?u.n==c:u.d==dong));
   const land=o&&o[9]!=null?o[9]:one(U.map(u=>u.l)),g=o&&o[7]!=null?o[7]:(dong=='-'?null:one(U.filter(u=>u.f==+fl).map(u=>u.g)));
   return[q,c,r['계약일'],num(r['공급평형']),dong,fl,p,g,r['해제여부']=='해제'?2:0,land,land?+(p/land).toFixed(2):null,a,/^\d{4}-/.test(r['공개일'])?r['공개일']:'',r['거래유형']||'',/^\d{4}-/.test(r['해제사유발생일'])?r['해제사유발생일']:'',r['비고']||'']}).sort((a,b)=>b[2].localeCompare(a[2]));
- const permits=P.map(r=>[z(r['구역']),r['단지명'],r['허가일자'],null,r['처분']=='허가'?'ok':'no',null,r['주소']]);
+ const permits=P.map(r=>[z(r['구역']),r['단지명'],r['허가일자'],null,r['처분']=='허가'?'ok':r['처분']=='불허가'?'no':'cancel',r['이용목적']||'',r['주소']]);
  let pledges=old.pledges||[];
  if(yak){const Y=rows(yak,'매매약정');if(!Y)throw new Error('약정 파일에 매매약정 시트가 없습니다.');
   pledges=Y.filter(r=>r['구역']&&r['약정일']).map(r=>[z(r['구역']),r['단지명'],r['약정일'],null,null,null,[r['평형']&&r['평형']+'평',r['약정금액(억)']&&r['약정금액(억)']+'억',r['상태']].filter(Boolean).join(' · ')])}

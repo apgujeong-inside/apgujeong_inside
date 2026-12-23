@@ -13,7 +13,7 @@ main{max-width:1240px;margin:auto;padding:0 14px}section{background:var(--card);
 h2{display:inline-block;font-size:15px;font-weight:800;background:#C2552E;color:#fff;border-radius:999px;padding:6px 16px;margin:0 0 16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}label{font-size:13px;font-weight:700;color:var(--sub)}label>*{display:block;margin-top:4px}
 .sc{overflow:auto;max-height:480px;border-top:2px solid var(--ink)}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
-th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:center}th{background:var(--card);color:var(--sub);position:sticky;top:0;cursor:pointer;user-select:none}th:after{content:" ↕";opacity:.4}th[data-o="1"]:after{content:" ▲";opacity:1}th[data-o="-1"]:after{content:" ▼";opacity:1}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:center}th{background:var(--card);color:var(--sub);position:sticky;top:0;cursor:pointer;user-select:none}th[data-o="1"]:after{content:" ▲";opacity:1}th[data-o="-1"]:after{content:" ▼";opacity:1}
 td:nth-child(7){font-weight:800;color:var(--num)}td.memo{white-space:normal;min-width:200px}tr.cancel td,tr.cancel td b{color:var(--sub);font-weight:300;opacity:.75}
 .tip{cursor:help;text-decoration:underline dotted}.tip:focus:after{content:" " attr(data-d)}
 ol{display:flex;list-style:none;padding:4px 0;margin:0;overflow-x:auto}li{flex:1;min-width:108px;text-align:center;font-size:12px;position:relative;padding-top:28px;font-weight:700}
@@ -27,6 +27,10 @@ footer{border-top:1px solid var(--line);font-weight:800;text-align:center}iframe
 select,input{text-align:center;text-align-last:center}label{text-align:center}th{vertical-align:middle;line-height:1.3}h3{font-size:15px;margin:18px 0 4px}
 table.cost{font-size:14px;margin-bottom:12px}table.cost td{font-weight:400;color:var(--ink);text-align:right}table.cost td:first-child{text-align:left}table.cost label{font-size:14px;color:var(--ink);text-align:left}table.cost label>*{display:inline;margin:0 6px 0 0}table.cost tr.key td{font-weight:800}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.cards div{background:var(--soft);border-radius:14px;padding:14px;text-align:center;font-size:13px}.cards b{display:block;font-size:26px;color:var(--num)}
+#info{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}#info span{background:var(--soft);border-radius:12px;padding:3px 14px;text-align:center;font-size:12px;color:var(--sub)}#info b{display:block;font-size:15px;color:var(--ink)}
+#list th,#list td{padding:7px 5px}#list th:last-child{width:28%}#list td.memo{min-width:160px}
+details{position:relative}summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:8px 18px;min-width:140px;max-width:320px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}summary:after{content:" ▾"}
+details>div{position:absolute;z-index:4;top:100%;left:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;max-height:260px;overflow:auto;min-width:140px}details label,label.inl{display:block;text-align:left;white-space:nowrap;cursor:pointer}details label>*,label.inl>*{display:inline;margin:0 6px 0 0}
 </style></head><body>
 <header><button id="mode" type="button">밝게 / 어둡게</button><h1>압구정 재건축 시장을 매일 데이타로 기록하는 압구정인사이드 010-2132-0815</h1><div id="asof"></div></header><nav id="nav"></nav><main id="m">데이터를 불러오는 중…</main>
 <footer>압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
@@ -49,25 +53,31 @@ function zone(z){
  const dots=i=>{const a=(st.schedule||[]).filter(r=>SEG[r[0]]==i);return a.map((r,k)=>`<button type="button" class="dot${r[3]?' k':''}" style="left:${(k+1)/(a.length+1)*100-50}%" data-t="${r[1]} · ${r[2]} (예정)" aria-label="${r[1]} ${r[2]}"></button>`).join('')};
  $('#m').innerHTML=
  sec('1. 재건축 진행 단계',`<ol>${S.steps.map((s,i)=>`<li class="${i<st.now?'done':i==st.now?'now':''}">${dots(i)}${s}<small>${(st.dates||[])[i]||(i<=st.now?'날짜 확인 중':'-')}</small></li>`).join('')}</ol><p><b>${S.steps[st.now]}</b> 단계 · ${st.memo}</p><p class="note">${S.asof} 기준. 주황은 지난 단계, 진한 테두리는 현재 단계입니다.</p>`+(st.schedule?'<div id="tip">점에 마우스를 올리거나 누르면 추진 일정이 보입니다. (예정 일정이며 변경될 수 있습니다)</div>':''))+
- sec('2. 평형 · 동 · 호 기본정보',`<div class="row"><label>평형<select id="py"></select></label><label>단지<select id="cx"></select></label><label>동<select id="dg"></select></label><label>호<select id="ho"></select></label></div><div id="info"></div>`)+
- sec('3. 실거래가 조회',`<div class="row" id="kind"><button data-k="d" class="on">실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div class="row" id="flt"><label>평형<select id="fpy"></select></label><label>동<select id="fdg"></select></label></div><div id="list"></div>`)+
+ sec('2. 기본정보',`<div class="row"><label>평형<select id="py"></select></label><label>단지<select id="cx"></select></label><label>동<select id="dg"></select></label><label>호<select id="ho"></select></label><div id="info"></div></div>`)+
+ sec('3. 실거래가 조회',`<div class="row" id="kind"><button data-k="d" class="on">실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div class="row" id="flt"><details id="fpy"><summary>평형 전체</summary><div></div></details><details id="fdg"><summary>동 전체</summary><div></div></details></div><div id="list"></div>`)+
  sec('4. 매수 예상 비용',calcHTML(z));
  const set=(id,vals,lab=x=>x)=>{const e=$(id),old=e.value;e.innerHTML=opt(vals.map(v=>[v,lab(v)]),old)};
  const uniq=a=>[...new Set(a)].sort((a,b)=>String(a).localeCompare(b,'ko',{numeric:true}));
  const pick=()=>{set('#py',uniq(U.map(u=>u.py)),v=>v+'평');let a=U.filter(u=>u.py==$('#py').value);
   set('#cx',uniq(a.map(u=>u.n)));a=a.filter(u=>u.n==$('#cx').value);set('#dg',uniq(a.map(u=>u.d)),v=>v+'동');a=a.filter(u=>u.d==$('#dg').value);
   set('#ho',uniq(a.map(u=>u.h)),v=>v+'호');const u=a.find(u=>u.h==$('#ho').value);
-  $('#info').innerHTML=table(['평형','전용면적','대지지분','공시가격(2026.1.1 기준)'],[tr([u.py+'평',f(u.area)+'㎡',land(u.land),f(u.g)+'억'])])};
+  $('#info').innerHTML=[['전용면적',f(u.area)+'㎡'],['대지지분',land(u.land)],['공시가격(26.1.1)',f(u.g)+'억']].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')};
  ['#py','#cx','#dg','#ho'].forEach(i=>$(i).onchange=pick);pick();
  const list=k=>{$('#flt').hidden=k!='d';$('#flt').style.display=k=='d'?'':'none';if(k=='d'){const all=D.deals.filter(d=>d[0]==z),ok=all.filter(d=>d[8]!=2).sort((x,y)=>x[2].localeCompare(y[2]));
    const diff=d=>{const p=ok.filter(o=>o[1]==d[1]&&o[3]==d[3]&&o[2]<d[2]).pop();if(!p||d[8]==2)return'-';const v=+(d[6]-p[6]).toFixed(2);return v>0?`<b style="color:#C2552E">▲${f(v)}</b>`:v<0?`▼${f(-v)}`:'0'};
    const num=(x,y)=>String(x).localeCompare(String(y),'ko',{numeric:true});
-   const fill=(id,arr,unit)=>{const e=$(id),old=e.value,v=[...new Set(arr)].sort(num);e.innerHTML=opt([['','전체'],...v.map(x=>[x,x+unit])],v.map(String).includes(old)?old:'')};
-   const draw=()=>{fill('#fpy',all.map(d=>d[3]),'평');const py=$('#fpy').value,a=all.filter(d=>!py||d[3]==py);
-    fill('#fdg',a.map(d=>d[4]).filter(x=>x!='-'),'동');const dg=$('#fdg').value,r=a.filter(d=>!dg||d[4]==dg);
+   const sel={'#fpy':new Set(),'#fdg':new Set()},name={'#fpy':'평형','#fdg':'동'};
+   const fill=(id,arr,unit)=>{const v=[...new Set(arr.map(String))].sort(num),S=sel[id];[...S].forEach(x=>{if(!v.includes(x))S.delete(x)});
+    $(id+' div').innerHTML=v.map(x=>`<label><input type="checkbox" value="${x}"${S.has(x)?' checked':''}> ${x}${unit}</label>`).join('');
+    $(id+' summary').textContent=name[id]+' '+(S.size?[...S].sort(num).map(x=>x+unit).join(', '):'전체')};
+   const draw=()=>{fill('#fpy',all.map(d=>d[3]),'평');const P=sel['#fpy'],a=all.filter(d=>!P.size||P.has(String(d[3])));
+    fill('#fdg',a.map(d=>d[4]).filter(x=>x!='-'),'동');const G=sel['#fdg'],r=a.filter(d=>!G.size||G.has(String(d[4])));
     $('#list').innerHTML=`<p class="note">${r.length.toLocaleString()}건 · 제목을 누르면 정렬됩니다. 금액 단위는 억, 대지지분은 평입니다. 공시가배수는 2025년 이후 계약만 표시합니다.</p>`+table(['계약일','단지명','평','전용<br>(㎡)','동','층','매매가<br>(억)','등락','대지<br>지분','지분<br>평당가','공시가<br>(26.1.1)','공시가<br>배수','유형','비고'],r.map(d=>{const x=d[8]==2;return tr([d[2],d[1],d[3],f(d[11]),d[4],d[5],d[6]==null?'-':d[6].toFixed(2),diff(d),d[9]?((M[d[9]]||d[9]*3.305785)/3.305785).toFixed(3):'-',f(d[10]),f(d[7]),d[7]&&d[2]>='2025'?f(d[6]/d[7]):'-',x?`<span class="tip" tabindex="0" title="해제일 ${d[14]||'미상'}" data-d="${d[14]||''}">해제</span>`:(d[13]||'-').replace('중개거래','중개'),esc(d[15])],x?'cancel':'').replace(/<td>(?=[^<]*<\/td><\/tr>)/,'<td class="memo">')}))+chart(r)};
-   $('#fpy').onchange=$('#fdg').onchange=draw;draw()}
-  else{const a=(k=='p'?D.permits.filter(r=>r[4]=='ok'):D.pledges).filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2]));$('#list').innerHTML=table(['일자','단지','주소·비고'],a.map(r=>tr([r[2],r[1],r[6]||''])))}};
+   ['#fpy','#fdg'].forEach(id=>$(id).onchange=e=>{const t=e.target;t.checked?sel[id].add(t.value):sel[id].delete(t.value);draw()});draw()}
+  else if(k=='p'){const all=D.permits.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2])),bok=r=>String(r[5]).includes('복지편익');
+   const show=only=>{const a=all.filter(r=>!only||bok(r)||r[4]=='no');$('#ptb').innerHTML=table(['일자','단지','처분','이용목적','주소'],a.map(r=>tr([r[2],r[1],r[4]=='no'?'<b style="color:#C2552E">불허가</b>':r[4]=='cancel'?'취소':'',bok(r)?'복지편익시설':'',r[6]||''])))};
+   $('#list').innerHTML=`<p class="note"><label class="inl"><input type="checkbox" id="only"> 복지편익시설·불허가 건만 보기</label></p><div id="ptb"></div>`;$('#only').onchange=e=>show(e.target.checked);show(false)}
+  else{const a=D.pledges.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2]));$('#list').innerHTML=table(['일자','단지','내용'],a.map(r=>tr([r[2],r[1],r[6]||''])))}};
  $('#kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...$('#kind').children].forEach(b=>b.classList.toggle('on',b==e.target));list(k)};list('d');
  calcRun(z);
 }
