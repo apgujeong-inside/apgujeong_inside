@@ -1,0 +1,21 @@
+function convert(XLSX,old,db,yak){
+ const rows=(wb,n)=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:'',raw:false,rawNumbers:true}):null;
+ const R=rows(db,'실거래가_전체DB'),P=rows(db,'토지거래허가_DB');
+ if(!R||!P) throw new Error('실거래가_전체DB, 토지거래허가_DB 시트가 필요합니다.');
+ const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:null},z=v=>String(v).charAt(0);
+ const units={};for(const k in old.zones){const Z=old.zones[k];units[k]=Z.u.split(';').map(s=>{const[d,h,i,g]=s.split(','),b=Z.b[i];return{d,f:Math.floor(h/100),g:+g,n:Z.n[b[0]],a:b[1],l:b[2]}})}
+ const one=a=>{const s=[...new Set(a)];return s.length==1?s[0]:null};
+ const key=(q,c,dt,dong,fl,p,a)=>[q,c,dt,fl,p,Math.round(a*10)].join('|');
+ const prev={};old.deals.forEach(d=>prev[key(d[0],d[1],d[2],d[4],d[5],d[6],d[11])]=d);
+ const deals=R.map(r=>{const q=z(r['구역']),c=r['단지명'],a=num(r['전용면적(㎡)']),dong=String(r['동']),fl=String(r['층']),p=num(r['거래금액(억)']),o=prev[key(q,c,r['계약일'],dong,fl,p,a)];
+  let U=(units[q]||[]).filter(u=>Math.abs(u.a-a)<.05&&(dong=='-'?u.n==c:u.d==dong));
+  const land=o&&o[9]!=null?o[9]:one(U.map(u=>u.l)),g=o&&o[7]!=null?o[7]:(dong=='-'?null:one(U.filter(u=>u.f==+fl).map(u=>u.g)));
+  return[q,c,r['계약일'],num(r['공급평형']),dong,fl,p,g,r['해제여부']=='해제'?2:0,land,land?+(p/land).toFixed(2):null,a,/^\d{4}-/.test(r['공개일'])?r['공개일']:'']}).sort((a,b)=>b[2].localeCompare(a[2]));
+ const permits=P.map(r=>[z(r['구역']),r['단지명'],r['허가일자'],null,r['처분']=='허가'?'ok':'no',null,r['주소']]);
+ let pledges=old.pledges||[];
+ if(yak){const Y=rows(yak,'매매약정');if(!Y)throw new Error('약정 파일에 매매약정 시트가 없습니다.');
+  pledges=Y.filter(r=>r['구역']&&r['약정일']).map(r=>[z(r['구역']),r['단지명'],r['약정일'],null,null,null,[r['평형']&&r['평형']+'평',r['약정금액(억)']&&r['약정금액(억)']+'억',r['상태']].filter(Boolean).join(' · ')])}
+ const asof=[...deals.map(d=>d[12]),...permits.map(p=>p[2])].filter(Boolean).sort().pop();
+ return{...old,asof,deals,permits,pledges};
+}
+if(typeof module!='undefined')module.exports=convert;

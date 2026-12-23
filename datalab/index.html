@@ -57,15 +57,15 @@ function calcRun(z){const c=D.calc['z'+z],v=i=>parseFloat($(i).value);
 }
 function compare(){
  $('#m').innerHTML=sec('구역 경쟁력 비교',`<div class="row"><label>평형대<select id="band">${opt([[30,'30평대'],[40,'40평대'],[50,'50평대'],[60,'60평 이상']],30)}</select></label><label>기준<select id="met">${opt([['p','평균 매매가(억)'],['j','대지지분 평당가(억)'],['m','공시가 배수'],['g','평균 공시가(억)']],'j')}</select></label></div><div id="cmp"></div>`);
- const get={p:d=>d[6],j:d=>d[6]/d[9],m:d=>d[6]/d[7],g:d=>d[7]};
+ const get={p:d=>d[6],j:d=>d[9]?d[6]/d[9]:NaN,m:d=>d[7]?d[6]/d[7]:NaN,g:d=>d[7]||NaN};
  const run=()=>{const b=+$('#band').value,k=$('#met').value;
-  const a=D.deals.filter(d=>d[8]!=2&&(b==60?d[3]>=60:d[3]>=b&&d[3]<b+10)&&d[6]&&d[7]&&d[9]);
+  const a=D.deals.filter(d=>d[8]!=2&&(b==60?d[3]>=60:d[3]>=b&&d[3]<b+10)&&d[6]);
   const ys=[...new Set(a.map(d=>d[2].slice(0,4)))].sort().slice(-5);
   const from=new Date(Date.parse(D.asof)-365*864e5).toISOString().slice(0,10);
-  const rows=Z.map(z=>{const q=a.filter(d=>d[0]==z),r=q.filter(d=>d[2]>=from);return{z,q,r,x:avg(r.map(get[k]))}});
+  const rows=Z.map(z=>{const q=a.filter(d=>d[0]==z),r=q.filter(d=>d[2]>=from);return{z,q,r,x:avg(r.map(get[k]).filter(isFinite))}});
   const max=Math.max(...rows.map(r=>r.x||0)),vals=rows.filter(r=>r.x).map(r=>r.x),min=Math.min(...vals);
   $('#cmp').innerHTML='<h2>최근 12개월</h2>'+table(['구역','건수','비교값'],rows.map(r=>tr([r.z+'구역',r.r.length,r.x?`<span class="bar" style="width:${r.x/max*140}px"></span>${f(r.x)}`:'거래 없음'],k!='g'&&r.x==min?'best':'')))+
-  '<h2 style="margin-top:14px">연도별 평균</h2>'+table(['구역',...ys],rows.map(r=>tr([r.z+'구역',...ys.map(y=>{const s=r.q.filter(d=>d[2].startsWith(y));return s.length?`${f(avg(s.map(get[k])))} (${s.length})`:'-'})])))+
+  '<h2 style="margin-top:14px">연도별 평균</h2>'+table(['구역',...ys],rows.map(r=>tr([r.z+'구역',...ys.map(y=>{const s=r.q.filter(d=>d[2].startsWith(y));return s.length?`${f(avg(s.map(get[k]).filter(isFinite)))} (${s.length})`:'-'})])))+
   '<p class="note">괄호는 거래 건수, 해제 거래는 제외합니다. 노란 막대는 비교값이 가장 낮은 구역입니다. 건수가 적으면 평균이 크게 흔들리고, 동·층·분담금 차이는 반영되지 않습니다.</p>'};
  $('#band').onchange=$('#met').onchange=run;run();
 }
