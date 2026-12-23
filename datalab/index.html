@@ -1,26 +1,31 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>압구정 인사이드 데이타랩</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Pretendard,system-ui,sans-serif;color:#0B2E3B;background:#F2EFE6;font-variant-numeric:tabular-nums;line-height:1.5}
-header{background:#0B2E3B;color:#F2EFE6;padding:22px 16px 18px;border-bottom:6px solid #12796F;text-align:center}header h1{margin:0;font-size:26px;font-weight:800}header p{margin:4px 0;font-size:14px}#asof{font-size:12px;opacity:.8}
-nav{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;background:#fff;border-bottom:1px solid #E2DED2;justify-content:safe center}
-nav button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;padding:12px 14px;font-weight:700}nav button.on{border-bottom-color:#12796F;background:#E3F1EE}
-button,select,input{font:inherit;padding:8px 12px;border:1px solid #E2DED2;border-radius:8px;background:#fff;color:#0B2E3B;white-space:nowrap;cursor:pointer}:focus-visible{outline:2px solid #12796F}
-.row button.on{background:#0B2E3B;color:#fff}main{max-width:1240px;margin:auto;padding:14px}
-section{background:#fff;border:1px solid #E2DED2;border-radius:12px;padding:18px;margin-bottom:14px}
-h2{font-size:17px;font-weight:800;border-left:4px solid #12796F;padding-left:9px;margin:0 0 14px;line-height:1.2}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}label{font-size:13px;font-weight:700}label>*{display:block;margin-top:4px}
-.sc{overflow:auto;max-height:480px;border-top:2px solid #0B2E3B}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
-th,td{padding:8px 10px;border-bottom:1px solid #E2DED2;text-align:center}th{background:#FFFBF4;position:sticky;top:0}
-tr.key td{font-weight:800;background:#E3F1EE}td.memo{white-space:normal;min-width:220px}tr.cancel td,tr.cancel td b{color:#7C8A91;font-weight:300}
-ol{display:flex;list-style:none;padding:4px 0;margin:0;overflow-x:auto}li{flex:1;min-width:84px;text-align:center;font-size:12px;position:relative;padding-top:26px}
-li:before{content:"";position:absolute;top:8px;left:0;right:0;height:4px;background:#E2DED2}li:after{content:"";position:absolute;top:2px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #E2DED2}
-li.done:before,li.done:after{background:#12796F;border-color:#12796F}li.now:after{border-color:#0B2E3B;box-shadow:0 0 0 4px #E3F1EE}li.now{font-weight:800}li small{display:block;color:#42525A;font-weight:400}
-.total{background:#0B2E3B;color:#fff;border-radius:12px;padding:16px;line-height:1.9}
-.bar{display:inline-block;height:9px;background:#7C8A91;margin-right:6px}.best .bar{background:#B98900}.note{font-size:12px;color:#6B5A32}
-footer{background:#0B2E3B;color:#F2EFE6;text-align:center;padding:20px}iframe{width:100%;height:80vh;border:0;background:#fff}
+:root{--bg:#F2EFE6;--card:#fff;--ink:#0B2E3B;--sub:#42525A;--line:#E2DED2;--acc:#C2552E;--num:#C2552E;--on:#0B2E3B;--onink:#fff;--soft:#FBF0EB;color-scheme:light}
+:root[data-theme=dark]{--bg:#08222C;--card:#0D303E;--ink:#F2EFE6;--sub:#94ABB5;--line:#1E4A5A;--acc:#F28C5E;--num:#7FD6C8;--on:#F2EFE6;--onink:#08222C;--soft:#163F4E;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;border-top:8px solid #C2552E;font-family:Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;line-height:1.5}
+header,footer{max-width:1240px;margin:auto;padding:26px 18px 16px}header h1{margin:0;font-size:clamp(20px,3.4vw,32px);font-weight:800;letter-spacing:-.02em;word-break:keep-all}header h1:after{content:"";display:block;width:64px;height:5px;background:var(--acc);margin-top:14px}
+#asof{font-size:13px;color:var(--sub);margin-top:8px}#mode{float:right;margin-left:10px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:auto;padding:10px 14px;background:var(--bg)}
+button,select,input{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);white-space:nowrap;cursor:pointer}:focus-visible{outline:2px solid var(--acc)}
+nav button{font-weight:700}nav button.on{background:#C2552E;border-color:#C2552E;color:#fff}.row button.on{background:var(--on);color:var(--onink)}
+main{max-width:1240px;margin:auto;padding:0 14px}section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+h2{display:inline-block;font-size:15px;font-weight:800;background:#C2552E;color:#fff;border-radius:999px;padding:6px 16px;margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}label{font-size:13px;font-weight:700;color:var(--sub)}label>*{display:block;margin-top:4px}
+.sc{overflow:auto;max-height:480px;border-top:2px solid var(--ink)}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:center}th{background:var(--card);color:var(--sub);position:sticky;top:0;cursor:pointer;user-select:none}th:after{content:" ↕";opacity:.4}th[data-o="1"]:after{content:" ▲";opacity:1}th[data-o="-1"]:after{content:" ▼";opacity:1}
+td:nth-child(7){font-weight:800;color:var(--num)}td.memo{white-space:normal;min-width:200px}tr.cancel td,tr.cancel td b{color:var(--sub);font-weight:300;opacity:.75}
+.tip{cursor:help;text-decoration:underline dotted}.tip:focus:after{content:" " attr(data-d)}
+ol{display:flex;list-style:none;padding:4px 0;margin:0;overflow-x:auto}li{flex:1;min-width:108px;text-align:center;font-size:12px;position:relative;padding-top:28px;font-weight:700}
+li:before{content:"";position:absolute;top:8px;left:-50%;width:100%;height:4px;background:var(--line)}li:first-child:before{display:none}li:after{content:"";position:absolute;top:2px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+li.done:before,li.now:before{background:var(--acc)}li.done:after{background:var(--acc);border-color:var(--acc)}li.now:after{border-color:var(--acc);box-shadow:0 0 0 4px var(--soft)}li.now{color:var(--num)}li small{display:block;color:var(--sub);font-weight:400}
+.dot{position:absolute;top:4px;width:12px;height:12px;margin-left:-6px;padding:0;border-radius:50%;background:var(--num);border:2px solid var(--card);z-index:2}.dot.k{width:14px;height:14px;top:3px;background:var(--ink)}
+#tip{min-height:44px;margin-top:10px;padding:10px 14px;background:var(--soft);border-radius:12px;font-size:14px}
+.total{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:18px;line-height:1.9}.total b{color:var(--num);font-size:28px!important}
+.bar{display:inline-block;height:9px;background:#7C8A91;margin-right:6px}.best .bar{background:#B98900}.note{font-size:12px;color:var(--sub)}
+footer{border-top:1px solid var(--line);font-weight:800;text-align:center}iframe{width:100%;height:80vh;border:0;background:#fff;border-radius:18px}
 </style></head><body>
-<header><h1>압구정 인사이드 데이타랩</h1><p>압구정 재건축 시장을 매일 데이터로 기록하는</p><div id="asof"></div></header><nav id="nav"></nav><main id="m">데이터를 불러오는 중…</main>
+<header><button id="mode" type="button">밝게 / 어둡게</button><h1>압구정 재건축 시장을 매일 데이타로 기록하는 압구정인사이드 010-2132-0815</h1><div id="asof"></div></header><nav id="nav"></nav><main id="m">데이터를 불러오는 중…</main>
 <footer>압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
@@ -37,10 +42,12 @@ function zone(z){
  const U=Zd.u.split(';').map(s=>{const[d,h,i,g]=s.split(','),b=Zd.b[i];return{d,h,g:+g,n:Zd.n[b[0]],area:b[1],land:b[2],py:b[3]}});
  const M={};Zd.b.forEach(b=>M[b[2]]=b[6]);
  const land=p=>{if(!p)return'-';const m=M[p]||p*3.305785;return`${(m/3.305785).toFixed(3)}평(${m.toFixed(2)}㎡)`};
+ const SEG={'사업시행계획인가':5,'감정평가·분양신청':6,'관리처분계획':7,'이주·철거':8};
+ const dots=i=>{const a=(st.schedule||[]).filter(r=>SEG[r[0]]==i);return a.map((r,k)=>`<button type="button" class="dot${r[3]?' k':''}" style="left:${(k+1)/(a.length+1)*100-50}%" data-t="${r[1]} · ${r[2]} (예정)" aria-label="${r[1]} ${r[2]}"></button>`).join('')};
  $('#m').innerHTML=
- sec('1. 재건축 진행 단계',`<ol>${S.steps.map((s,i)=>`<li class="${i<st.now?'done':i==st.now?'now':''}">${s}<small>${(st.dates||[])[i]||(i<=st.now?'날짜 확인 중':'-')}</small></li>`).join('')}</ol><p><b>${S.steps[st.now]}</b> 단계 · ${st.memo}</p><p class="note">${S.asof} 기준. 청록은 지난 단계, 진한 테두리는 현재 단계입니다.</p>`+(st.schedule?'<h2 style="margin-top:14px">재건축사업 추진 일정(안)</h2>'+table(['사업단계','예상시기','주요 추진내용'],st.schedule.map(r=>tr([r[0],r[1],r[2]],r[3]?'key':'')))+'<p class="note">예정 일정이며 관계기관 협의와 인허가 진행에 따라 변경될 수 있습니다.</p>':''))+
+ sec('1. 재건축 진행 단계',`<ol>${S.steps.map((s,i)=>`<li class="${i<st.now?'done':i==st.now?'now':''}">${dots(i)}${s}<small>${(st.dates||[])[i]||(i<=st.now?'날짜 확인 중':'-')}</small></li>`).join('')}</ol><p><b>${S.steps[st.now]}</b> 단계 · ${st.memo}</p><p class="note">${S.asof} 기준. 주황은 지난 단계, 진한 테두리는 현재 단계입니다.</p>`+(st.schedule?'<div id="tip">점에 마우스를 올리거나 누르면 추진 일정이 보입니다. (예정 일정이며 변경될 수 있습니다)</div>':''))+
  sec('2. 평형 · 동 · 호 기본정보',`<div class="row"><label>평형<select id="py"></select></label><label>단지<select id="cx"></select></label><label>동<select id="dg"></select></label><label>호<select id="ho"></select></label></div><div id="info"></div>`)+
- sec('3. 거래 조회',`<div class="row" id="kind"><button data-k="d" class="on">실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div class="row" id="flt"><label>평형<select id="fpy"></select></label><label>동<select id="fdg"></select></label></div><div id="list"></div>`)+
+ sec('3. 실거래가 조회',`<div class="row" id="kind"><button data-k="d" class="on">실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div class="row" id="flt"><label>평형<select id="fpy"></select></label><label>동<select id="fdg"></select></label></div><div id="list"></div>`)+
  sec('4. 매수 예상 비용',calcHTML(z));
  const set=(id,vals,lab=x=>x)=>{const e=$(id),old=e.value;e.innerHTML=opt(vals.map(v=>[v,lab(v)]),old)};
  const uniq=a=>[...new Set(a)].sort((a,b)=>String(a).localeCompare(b,'ko',{numeric:true}));
@@ -55,7 +62,7 @@ function zone(z){
    const fill=(id,arr,unit)=>{const e=$(id),old=e.value,v=[...new Set(arr)].sort(num);e.innerHTML=opt([['','전체'],...v.map(x=>[x,x+unit])],v.map(String).includes(old)?old:'')};
    const draw=()=>{fill('#fpy',all.map(d=>d[3]),'평');const py=$('#fpy').value,a=all.filter(d=>!py||d[3]==py);
     fill('#fdg',a.map(d=>d[4]).filter(x=>x!='-'),'동');const dg=$('#fdg').value,r=a.filter(d=>!dg||d[4]==dg);
-    $('#list').innerHTML=`<p class="note">${r.length.toLocaleString()}건</p>`+table(['계약일','단지명','평','전용면적(㎡)','동','층','매매가(억)','등락','공시가(26.1.1)','공시가배수','대지지분','지분평당가','거래유형','해제일','비고'],r.map(d=>{const x=d[8]==2;return tr([d[2],d[1],d[3],f(d[11]),d[4],d[5],d[6]==null?'-':d[6].toFixed(2),diff(d),f(d[7]),d[7]?f(d[6]/d[7]):'-',land(d[9]),f(d[10]),x?'해제':d[13]||'-',d[14]||'-',esc(d[15])],x?'cancel':'').replace(/<td>(?=[^<]*<\/td><\/tr>)/,'<td class="memo">')}))};
+    $('#list').innerHTML=`<p class="note">${r.length.toLocaleString()}건 · 제목을 누르면 정렬됩니다. 금액 단위는 억, 대지지분은 평입니다. 공시가배수는 2025년 이후 계약만 표시합니다.</p>`+table(['계약일','단지명','평','전용(㎡)','동','층','매매가','등락','대지지분','지분평당가','공시가(26.1.1)','공시가배수','유형','비고'],r.map(d=>{const x=d[8]==2;return tr([d[2],d[1],d[3],f(d[11]),d[4],d[5],d[6]==null?'-':d[6].toFixed(2),diff(d),d[9]?((M[d[9]]||d[9]*3.305785)/3.305785).toFixed(3):'-',f(d[10]),f(d[7]),d[7]&&d[2]>='2025'?f(d[6]/d[7]):'-',x?`<span class="tip" tabindex="0" title="해제일 ${d[14]||'미상'}" data-d="${d[14]||''}">해제</span>`:(d[13]||'-').replace('중개거래','중개'),esc(d[15])],x?'cancel':'').replace(/<td>(?=[^<]*<\/td><\/tr>)/,'<td class="memo">')}))};
    $('#fpy').onchange=$('#fdg').onchange=draw;draw()}
   else{const a=(k=='p'?D.permits.filter(r=>r[4]=='ok'):D.pledges).filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2]));$('#list').innerHTML=table(['일자','단지','주소·비고'],a.map(r=>tr([r[2],r[1],r[6]||''])))}};
  $('#kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...$('#kind').children].forEach(b=>b.classList.toggle('on',b==e.target));list(k)};list('d');
@@ -91,6 +98,15 @@ function legacy(key){
 const tabs=[...Z.map(z=>[z,z+'구역']),['c','실거래 비교'],['tax','부동산세금'],['check','지위승계 체크']];
 function go(k){tab=k;$('#nav').innerHTML=tabs.map(([k,t])=>`<button data-t="${k}" class="${k==tab?'on':''}">${t}</button>`).join('');
  if(Z.includes(k))zone(k);else if(k=='c')compare();else legacy(k)}
+const tipShow=e=>{const t=e.target.closest&&e.target.closest('.dot');if(t)$('#tip').textContent=t.dataset.t};
+document.addEventListener('mouseover',tipShow);document.addEventListener('focusin',tipShow);
+document.addEventListener('click',e=>{tipShow(e);const h=e.target.closest&&e.target.closest('th');if(!h)return;
+ const tb=h.closest('table'),i=h.cellIndex,o=h.dataset.o=='1'?-1:1;[...h.parentNode.children].forEach(x=>delete x.dataset.o);h.dataset.o=o;
+ const val=r=>{const t=r.cells[i].textContent.trim();if(t=='-'||t=='')return null;if(/^\d{4}[-.]/.test(t))return t;const n=parseFloat(t.replace(/,/g,'').replace('▲','').replace('▼','-'));return isNaN(n)?t:n};
+ [...tb.rows].slice(1).filter(r=>r.cells.length>i).sort((a,b)=>{const x=val(a),y=val(b);if(x===null)return y===null?0:1;if(y===null)return-1;return o*(typeof x=='number'&&typeof y=='number'?x-y:String(x).localeCompare(String(y),'ko',{numeric:true}))}).forEach(r=>r.parentNode.appendChild(r))});
+const theme=t=>document.documentElement.dataset.theme=t;let saved;try{saved=localStorage.getItem('theme')}catch(e){}
+theme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#mode').onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';theme(t);try{localStorage.setItem('theme',t)}catch(e){}};
 $('#nav').onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;$('#asof').textContent='데이터 기준일 '+D.asof;go('1')}).catch(()=>$('#m').textContent='data.json을 불러오지 못했습니다. 세 파일을 같은 폴더에 올린 뒤 웹 주소로 열어 주세요.');
 </script></body></html>
