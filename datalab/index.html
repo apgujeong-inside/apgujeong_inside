@@ -37,6 +37,13 @@ details>div{position:absolute;z-index:4;top:100%;left:0;background:var(--card);b
 .rank{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}#info span,.rank>div{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:10px;padding:8px 6px;text-align:center}
 .rank small,.rank span{display:block;font-size:12px;color:var(--sub)}.rank b{display:block;font-size:16px}.rank b.hi{color:var(--num)}.rank b.none{color:var(--sub);font-weight:400}
 @media(max-width:600px){.row.pick{grid-template-columns:repeat(2,minmax(0,1fr))}.rank{grid-template-columns:1fr}#info{gap:6px}}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.sum3>div{border:1px solid var(--line);border-top:4px solid #12796F;border-radius:12px;padding:6px 12px}.sum3 h4{margin:6px 0;font-size:14px}
+.sum3 .item{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:9px 0;text-align:left;font-size:13px;color:var(--ink)}.sum3 .item>*{display:block;margin:0}.sum3 .item span{flex:1;min-width:0}.sum3 small{display:block;color:var(--sub);font-weight:400;font-size:11.5px}.sum3 .item b{font-size:15px;white-space:nowrap}.sum3 .off b,.sum3 .off span{opacity:.45}
+.total{text-align:center}.total small{display:block;font-weight:700}.total b{display:block}.total p{margin:0;font-size:12px;color:var(--sub)}
+#info span,.rank>div{border-top-color:#12796F!important}
+#kind,#flt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#flt[hidden]{display:none}#kind button{border-radius:12px;padding:13px 4px;font-weight:800}#kind button.on{background:#12796F;border-color:#12796F;color:#fff}
+#flt summary{border-radius:12px;max-width:none;min-width:0;background:var(--soft);font-weight:700;padding:11px 8px}#flt details>div{width:100%}
+@media(max-width:800px){.sum3{grid-template-columns:1fr}#kind button{font-size:13px;white-space:normal}#flt summary{font-size:13px}}
 </style></head><body>
 <header><button id="mode" type="button">밝게 / 어둡게</button><h1>압구정 재건축 시장을 매일 데이타로 기록하는 압구정인사이드 010-2132-0815</h1><div id="asof"></div></header><nav id="nav"></nav><main id="m">데이터를 불러오는 중…</main>
 <footer>압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
@@ -60,8 +67,8 @@ function zone(z){
  $('#m').innerHTML=
  sec('1. 재건축 진행 단계',`<ol>${S.steps.map((s,i)=>`<li class="${i<st.now?'done':i==st.now?'now':''}">${dots(i)}${s}<small>${(st.dates||[])[i]||(i<=st.now?'날짜 확인 중':'-')}</small></li>`).join('')}</ol><p><b>${S.steps[st.now]}</b> 단계 · ${st.memo}</p><p class="note">${S.asof} 기준. 주황은 지난 단계, 진한 테두리는 현재 단계입니다.</p>`+(st.schedule?'<div id="tip">점에 마우스를 올리거나 누르면 추진 일정이 보입니다. (예정 일정이며 변경될 수 있습니다)</div>':''))+
  sec('2. 기본정보',`<div class="row pick"><label>평형<select id="py"></select></label><label>단지<select id="cx"></select></label><label>동<select id="dg"></select></label><label>호<select id="ho"></select></label><div id="info"></div></div><div id="rank"></div>`)+
- sec('3. 실거래가 조회',`<div class="row" id="kind"><button data-k="d" class="on">실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div class="row" id="flt"><details id="fpy"><summary>평형 전체</summary><div></div></details><details id="fdg"><summary>동 전체</summary><div></div></details><details id="fln"><summary>대지지분 전체</summary><div></div></details></div><div id="list"></div>`)+
- sec('4. 총 투자금액(억)',calcHTML(z));
+ sec('3. 매매 데이타 조회',`<div class="row" id="kind"><button data-k="d" class="on">국토부 실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div class="row" id="flt"><details id="fpy"><summary>평형 전체</summary><div></div></details><details id="fdg"><summary>동 전체</summary><div></div></details><details id="fln"><summary>대지지분 전체</summary><div></div></details></div><div id="list"></div>`)+
+ sec('4. 예상 총 투자금액(억)',calcHTML(z));
  const set=(id,vals,lab=x=>x)=>{const e=$(id),old=e.value;e.innerHTML=opt(vals.map(v=>[v,lab(v)]),old)};
  const uniq=a=>[...new Set(a)].sort((a,b)=>String(a).localeCompare(b,'ko',{numeric:true}));
  const pick=()=>{set('#py',uniq(U.map(u=>u.py)),v=>v+'평');let a=U.filter(u=>u.py==$('#py').value);
@@ -112,11 +119,17 @@ function calcRun(z){const c=D.calc['z'+z],v=i=>parseFloat($(i).value);
   $('#rr').textContent=$('#rr2').textContent=E(r);$('#rd').textContent=E(d);$('#ri').textContent=it==null?'입력 필요':E(it);
   if(!isFinite(P+d)){$('#out').innerHTML='<p class="total">매매가, 종전자산, 비례율, 분양가를 입력하면 계산됩니다.</p>';return}
   const h=v('#hold')||0,cut=h<6?0:h<7?10:h<8?20:h<9?30:h<10?40:h<15?50:h<20?60:70,jc=isFinite(v('#jc'))?v('#jc')*(1-cut/100):null,years=v('#years');
-  const items=[['buy','① 매매금액',P],['acq','② 취득세 (3.5%)',P*.035],['fee','③ 중개보수 (0.7%+VAT)',P*.0077],['bd',d<0?'④ 환급금 (차감)':'④ 추가분담금',d],['acq2','⑤ 준공 원시취득세',d>0?d*.0296:0],['int','⑥ 이주비 누적이자',it],['jc','⑦ 재초환'+(cut?` (감경 ${cut}%)`:''),jc]];
-  const total=items.reduce((s,[k,,x])=>s+(on[k]&&x!=null?x:0),0),S=v('#siga'),gain=S-total,roi=gain/total*100,sg=x=>(x>=0?'+':'−')+f(Math.abs(x),1);
-  const card=(t,x)=>`<div>${t}<b>${x}</b></div>`;
-  $('#out').innerHTML=`<h3>합계</h3><p class="note">체크한 항목만 합산합니다.</p><table class="cost">${items.map(([k,t,x])=>`<tr><td><label><input type="checkbox" data-k="${k}"${on[k]?' checked':''}> ${t}</label></td><td>${x==null?'값 입력 필요':f(x)+'억'}</td></tr>`).join('')}<tr class="key"><td>총 투자금액 ${on.jc&&jc!=null?'(재초환 포함)':'(재초환 미포함)'}${it==null?' · 이주비 이자 미입력':''}</td><td>${f(total)}억</td></tr></table>
-  <div class="cards">${card('준공 후 예상가',isFinite(S)?f(S)+'억':'-')}${card('총 투자수익',isFinite(gain)?sg(gain)+'억':'-')}${card('총 투자수익률',isFinite(roi)?sg(roi)+'%':'-')}${card(`연 수익률${years?` (${years}년)`:''}`,isFinite(roi/years)?sg(roi/years)+'%':'-')}</div>`};
+  const E2=x=>x==null||!isFinite(x)?'-':f(x)+'억',loan=v('#loan'),rate=v('#rate'),yr=v('#years');
+  const items=[['buy','① 매매금액',P,'입력한 매매가'],['acq','② 취득세',P*.035,`매매가 ${E2(P)} × 3.5%`],['fee','③ 중개보수',P*.0077,`매매가 ${E2(P)} × 0.7% + VAT 10%`],
+   ['bd',d<0?'④ 환급금 (차감)':'④ 추가분담금',d,`분양가 ${E2(v('#sale'))} − 권리가액 ${E2(r)}`],['acq2','⑤ 준공 원시취득세',d>0?d*.0296:0,d>0?`분담금 ${E2(d)} × 2.96%`:'환급이면 없음'],
+   ['int','⑥ 이주비 누적이자',it,it==null?'대출·금리·기간을 입력하세요':`${E2(loan)} × ${rate}% × ${yr}년`],['jc','⑦ 재초환',jc,jc==null?'추정액을 입력하세요':`감경 전 ${E2(v('#jc'))} × (1 − 감경 ${cut}%)`]];
+  const used=items.filter(([k,,x])=>on[k]&&x!=null),total=used.reduce((a,x)=>a+x[2],0),S=v('#siga'),gain=S-total,roi=gain/total*100,sg=x=>(x>=0?'+':'−')+f(Math.abs(x),1);
+  const line=([k,t,x,how])=>`<label class="item${on[k]?'':' off'}"><input type="checkbox" data-k="${k}"${on[k]?' checked':''}><span>${t}<small>${how}</small></span><b>${x==null?'입력 필요':E2(x)}</b></label>`;
+  const res=(t,x,how)=>`<div class="item"><span>${t}<small>${how}</small></span><b>${x}</b></div>`;
+  $('#out').innerHTML=`<h3>합계</h3><p class="note">체크한 항목만 더합니다.${it==null?' 이주비 이자는 아직 빠져 있습니다.':''}</p>
+  <div class="sum3"><div><h4>매수할 때</h4>${items.slice(0,3).map(line).join('')}</div><div><h4>준공까지</h4>${items.slice(3).map(line).join('')}</div>
+  <div><h4>예상 수익</h4>${res('준공 후 예상가',E2(S),'입력한 가정값')}${res('총 투자수익',isFinite(gain)?sg(gain)+'억':'-',`${E2(S)} − ${E2(total)}`)}${res('총 투자수익률',isFinite(roi)?sg(roi)+'%':'-','총 투자수익 ÷ 총 투자금액')}${res('연 수익률',isFinite(roi/yr)?sg(roi/yr)+'%':'-',yr?`총 수익률 ÷ ${yr}년`:'기간을 입력하세요')}</div></div>
+  <div class="total"><small>총 투자금액 ${on.jc&&jc!=null?'(재초환 포함)':'(재초환 미포함)'}</small><b>${f(total)}억</b><p>${used.map(([k,,x],n)=>`${n?(x<0?' − ':' + '):''}${'①②③④⑤⑥⑦'[['buy','acq','fee','bd','acq2','int','jc'].indexOf(k)]} ${f(Math.abs(x))}`).join('')} = ${f(total)}억</p></div>`};
  const load=()=>{if(c){const u=c.units[$('#unit').value];$('#val').value=c.prev[$('#prev').value].val/1e5;$('#sale').value=u.price/1e5;$('#siga').value=u.siga||'';$('#price').value=$('#val').value}run()};
  ['#price','#val','#bp','#sale','#loan','#rate','#years','#jc','#hold','#siga'].forEach(i=>$(i).oninput=run);
  if($('#base'))$('#base').oninput=()=>{const x=v('#base')+D.rates[z].add;$('#rate').value=isFinite(x)?x.toFixed(2):'';run()};
