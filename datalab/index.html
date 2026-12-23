@@ -1,16 +1,16 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>압구정 인사이드 데이타랩</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
-:root{--bg:#F2EFE6;--card:#fff;--ink:#0B2E3B;--sub:#42525A;--line:#E2DED2;--acc:#C2552E;--num:#C2552E;--on:#0B2E3B;--onink:#fff;--soft:#FBF0EB;color-scheme:light}
-:root[data-theme=dark]{--bg:#08222C;--card:#0D303E;--ink:#F2EFE6;--sub:#94ABB5;--line:#1E4A5A;--acc:#F28C5E;--num:#7FD6C8;--on:#F2EFE6;--onink:#08222C;--soft:#163F4E;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;border-top:8px solid #C2552E;font-family:Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;line-height:1.5}
+:root{--bg:#F2EFE6;--card:#fff;--ink:#0B2E3B;--sub:#42525A;--line:#E2DED2;--acc:#12796F;--num:#12796F;--on:#0B2E3B;--onink:#fff;--soft:#E3F1EE;color-scheme:light}
+:root[data-theme=dark]{--bg:#08222C;--card:#0D303E;--ink:#F2EFE6;--sub:#94ABB5;--line:#1E4A5A;--acc:#7FD6C8;--num:#7FD6C8;--on:#F2EFE6;--onink:#08222C;--soft:#12404A;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;border-top:8px solid #12796F;font-family:Pretendard,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;line-height:1.5}
 header,footer{max-width:1240px;margin:auto;padding:26px 18px 16px}header h1{margin:0;font-size:clamp(20px,3.4vw,32px);font-weight:800;letter-spacing:-.02em;word-break:keep-all}header h1:after{content:"";display:block;width:64px;height:5px;background:var(--acc);margin-top:14px}
 #asof{font-size:13px;color:var(--sub);margin-top:8px}#mode{float:right;margin-left:10px}
 nav{position:sticky;top:0;z-index:2;z-index:5;display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:auto;padding:10px 14px;background:var(--bg)}
 button,select,input{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);white-space:nowrap;cursor:pointer}:focus-visible{outline:2px solid var(--acc)}
-nav button{font-weight:700}nav button.on{background:#C2552E;border-color:#C2552E;color:#fff}.row button.on{background:var(--on);color:var(--onink)}
+nav button{font-weight:700}nav button.on{background:#12796F;border-color:#12796F;color:#fff}.row button.on{background:var(--on);color:var(--onink)}
 main{max-width:1240px;margin:auto;padding:0 14px}section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
-h2{display:inline-block;font-size:15px;font-weight:800;background:#C2552E;color:#fff;border-radius:999px;padding:6px 16px;margin:0 0 16px}
+h2{display:inline-block;font-size:15px;font-weight:800;background:#12796F;color:#fff;border-radius:999px;padding:6px 16px;margin:0 0 16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}label{font-size:13px;font-weight:700;color:var(--sub)}label>*{display:block;margin-top:4px}
 .sc{overflow:auto;max-height:480px;border-top:2px solid var(--ink)}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
 th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:center}th{background:var(--card);color:var(--sub);position:sticky;top:0;cursor:pointer;user-select:none}th[data-o="1"]:after{content:" ▲";opacity:1}th[data-o="-1"]:after{content:" ▼";opacity:1}
@@ -65,7 +65,7 @@ function zone(z){
  const SEG={'사업시행계획인가':5,'감정평가·분양신청':6,'관리처분계획':7,'이주·철거':8};
  const dots=i=>{const a=(st.schedule||[]).filter(r=>SEG[r[0]]==i);return a.map((r,k)=>`<button type="button" class="dot${r[3]?' k':''}" style="left:${(k+1)/(a.length+1)*100-50}%" data-t="${r[1]} · ${r[2]} (예정)" aria-label="${r[1]} ${r[2]}"></button>`).join('')};
  $('#m').innerHTML=
- sec('1. 재건축 진행 단계',`<ol>${S.steps.map((s,i)=>`<li class="${i<st.now?'done':i==st.now?'now':''}">${dots(i)}${s}<small>${(st.dates||[])[i]||(i<=st.now?'날짜 확인 중':'-')}</small></li>`).join('')}</ol><p><b>${S.steps[st.now]}</b> 단계 · ${st.memo}</p><p class="note">${S.asof} 기준. 주황은 지난 단계, 진한 테두리는 현재 단계입니다.</p>`+(st.schedule?'<div id="tip">점에 마우스를 올리거나 누르면 추진 일정이 보입니다. (예정 일정이며 변경될 수 있습니다)</div>':''))+
+ sec('1. 재건축 진행 단계',`<ol>${S.steps.map((s,i)=>`<li class="${i<st.now?'done':i==st.now?'now':''}">${dots(i)}${s}<small>${(st.dates||[])[i]||(i<=st.now?'날짜 확인 중':'-')}</small></li>`).join('')}</ol><p><b>${S.steps[st.now]}</b> 단계 · ${st.memo}</p><p class="note">${S.asof} 기준. 청록은 지난 단계, 진한 테두리는 현재 단계입니다.</p>`+(st.schedule?'<div id="tip">점에 마우스를 올리거나 누르면 추진 일정이 보입니다. (예정 일정이며 변경될 수 있습니다)</div>':''))+
  sec('2. 기본정보',`<div class="row pick"><label>평형<select id="py"></select></label><label>단지<select id="cx"></select></label><label>동<select id="dg"></select></label><label>호<select id="ho"></select></label><div id="info"></div></div><div id="rank"></div>`)+
  sec('3. 매매 데이타 조회',`<div class="row" id="kind"><button data-k="d" class="on">국토부 실거래가</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button></div><div class="row" id="flt"><details id="fpy"><summary>평형 전체</summary><div></div></details><details id="fdg"><summary>동 전체</summary><div></div></details><details id="fln"><summary>대지지분 전체</summary><div></div></details></div><div id="list"></div>`)+
  sec('4. 예상 총 투자금액(억)',calcHTML(z));
@@ -175,7 +175,7 @@ document.addEventListener('click',e=>{tipShow(e);const h=e.target.closest&&e.tar
  const val=r=>{const t=r.cells[i].textContent.trim();if(t=='-'||t=='')return null;if(/^\d{4}[-.]/.test(t))return t;const n=parseFloat(t.replace(/,/g,'').replace('▲','').replace('▼','-'));return isNaN(n)?t:n};
  [...tb.rows].slice(1).filter(r=>r.cells.length>i).sort((a,b)=>{const x=val(a),y=val(b);if(x===null)return y===null?0:1;if(y===null)return-1;return o*(typeof x=='number'&&typeof y=='number'?x-y:String(x).localeCompare(String(y),'ko',{numeric:true}))}).forEach(r=>r.parentNode.appendChild(r))});
 const theme=t=>document.documentElement.dataset.theme=t;let saved;try{saved=localStorage.getItem('theme')}catch(e){}
-theme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+theme(saved||'light');
 $('#mode').onclick=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';theme(t);try{localStorage.setItem('theme',t)}catch(e){}};
 $('#nav').onclick=e=>{if(e.target.dataset.t)go(e.target.dataset.t)};
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;$('#asof').textContent='데이터 기준일 '+D.asof;go('1')}).catch(()=>$('#m').textContent='data.json을 불러오지 못했습니다. 세 파일을 같은 폴더에 올린 뒤 웹 주소로 열어 주세요.');
