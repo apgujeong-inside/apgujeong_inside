@@ -5,7 +5,7 @@
 <p>2. 매매약정 엑셀 (1번 파일 안에 매매약정_DB 탭이 있으면 비워 두기)<br><input type="file" id="b" accept=".xlsx"></p>
 <p><button id="go" style="background:#12796F;color:#fff;border:0;border-radius:8px;padding:10px 16px">data.json 만들기</button></p><p id="msg"></p>
 <footer style="background:#0B2E3B;color:#F2EFE6;padding:12px">압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="convert.js?v=22"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="convert.js?v=24"></script>
 <script>
 const $=i=>document.getElementById(i),read=async f=>f?XLSX.read(await f.arrayBuffer()):null;
 $('go').onclick=async()=>{try{if(!$('a').files[0])throw new Error('1번 파일을 골라 주세요.');

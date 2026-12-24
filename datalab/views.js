@@ -14,50 +14,51 @@ function pledgeTable(a){return table(['약정일','구역','단지','평','동',
 
 // 같은 단지·평형에서 이 약정일보다 앞선 약정과 실거래 중 가장 최근 것 (같은 날이면 약정 우선, 약정끼리는 나중 등록분)
 function pledgeBase(p){const q=prevDeal(p).b;let b=null;D.pledges.forEach(o=>{if(o!==p&&o[1]==p[1]&&o[3]==p[3]&&o[6]&&o[2]<p[2]&&!/해지|취소/.test(o[7])&&(!b||o[2]>b[2]||(o[2]==b[2]&&(o[15]||0)>(b[15]||0))))b=o});
- const y=b&&(!q||b[2]>=q[2]),r=y?b:q;return r?{v:+(p[6]-r[6]).toFixed(2),t:`${y?'약정':'실거래'} ${+r[2].slice(5,7)}/${+r[2].slice(8,10)} ${f(r[6])}억`}:null}
+ const y=b&&(!q||b[2]>=q[2]),r=y?b:q;return r?{v:+(p[6]-r[6]).toFixed(2),t:`${y?'매매약정':'실거래'} ${+r[2].slice(5,7)}/${+r[2].slice(8,10)} ${f(r[6])}억`}:null}
 
 /* ───────── 데일리브리핑 (달력) ───────── */
 let BR={z:'all',m:null,d:null};
-const KIND={o:['신규공개','k-o'],d:['계약','k-d'],p:['허가','k-p'],c:['해제','k-c'],y:['약정','k-y']};
-function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||''))return;const o=E[dt]=E[dt]||{o:[],d:[],p:[],c:[],y:[]};o[k].push(r)},ok=r=>z=='all'||r[0]==z;
- D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else{add(d[2],'d',d);add(d[12],'o',d)}});
+const OPEN0='2026-12'; // 공개일 기록을 시작한 달
+const KIND={o:['매매','k-o'],p:['토지허가','k-p'],c:['매매해제','k-c'],y:['매매약정','k-y']};
+function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||''))return;const o=E[dt]=E[dt]||{o:[],p:[],c:[],y:[]};o[k].push(r)},ok=r=>z=='all'||r[0]==z;
+ D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else{const op=/^\d{4}-/.test(d[12]||'');if(!op||d[2]<OPEN0)add(d[2],'o',d);if(op)add(d[12],'o',d)}}); // 매매: 공개일 기준, 공개일이 없거나 2026.12 이전 계약은 계약일에도 표시
  D.permits.filter(ok).forEach(p=>add(p[2],'p',p));D.pledges.filter(ok).forEach(p=>add(p[2],'y',p));return E}
 // 원계약이 해제되고 다시 신고된 거래는 새 가격이 아니므로 비교 대상에서 뺀다
 const reReport=o=>/해제 후.*재신고/.test(o[15]||'');
-function prevDeal(d){let b=null,mx=0;D.deals.forEach(o=>{if(o[8]!=2&&o[6]&&o[1]==d[1]&&o[3]==d[3]&&o[2]<d[2]){if(!reReport(o)&&(!b||o[2]>b[2]))b=o;mx=Math.max(mx,o[6])}});return{b,high:b&&d[6]>mx}}
+function prevDeal(d){let b=null,mx=0;D.deals.forEach(o=>{if(o[8]!=2&&o[6]&&o[1]==d[1]&&o[3]==d[3]&&o[2]<d[2]){if(!reReport(o)&&(!b||o[2]>=b[2]))b=o;mx=Math.max(mx,o[6])}});return{b,high:b&&d[6]>mx}}
 const permitLabel=p=>p[4]=='no'?'불허가':p[4]=='cancel'?'취소':String(p[5]).includes('복지')?'복지편익시설':'허가';
 function briefing(){
  if(!BR.m){BR.d=D.asof;BR.m=D.asof.slice(0,7)}
  const E=events(BR.z),y=+BR.m.slice(0,4),m=+BR.m.slice(5),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),last=new Date(Date.UTC(y,m,0)).getUTCDate(),sum=(ym,k)=>Object.keys(E).filter(d=>d.startsWith(ym)).reduce((s,d)=>s+E[d][k].length,0),pm=IN.addM(BR.m,-1);
- const K=k=>`<div><small>${m}월 ${KIND[k][0]}</small><b>${sum(BR.m,k)}건</b><span>${(k=='o'||k=='y')&&pm<'2026-12'?'2026.12부터 기록':'전월 전체 '+sum(pm,k)+'건'}</span></div>`;
+ const K=k=>`<div><small>${m}월 ${KIND[k][0]}</small><b>${sum(BR.m,k)}건</b><span>${k=='o'&&BR.m==OPEN0?'국토부 공개일 기준':k=='y'&&pm<OPEN0?'2026.12부터 기록':'전월 전체 '+sum(pm,k)+'건'}</span></div>`;
  const cells=[];for(let i=0;i<first;i++)cells.push('<div class="day off"></div>');
  for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=E[dt],w=(first+d-1)%7;
   const chips=e?Object.keys(KIND).filter(k=>e[k].length).map(k=>`<span class="ev ${KIND[k][1]}"><i>${KIND[k][0]}</i> ${e[k].length}</span>`).join(''):'';
   cells.push(`<button type="button" class="day${dt==BR.d?' sel':''}${w==0?' sun':w==6?' sat':''}${dt==D.asof?' today':''}" data-d="${dt}" aria-label="${m}월 ${d}일"><b>${d}</b>${chips}</button>`)}
  while(cells.length%7)cells.push('<div class="day off"></div>');
  const ms=Z.filter(z=>BR.z=='all'||z==BR.z).flatMap(z=>((D.stages.zones[z]||{}).schedule||[]).filter(r=>r[1].startsWith(BR.m.replace('-','.'))).map(r=>`${z}구역 ${r[2]} (${r[1]} 예정)`));
- $('#m').innerHTML=zoneBar('bz',BR.z,'전체 구역')+`<div class="kpi five">${['o','d','p','y','c'].map(K).join('')}</div>
+ $('#m').innerHTML=zoneBar('bz',BR.z,'전체 구역')+`<div class="kpi four">${['o','p','y','c'].map(K).join('')}</div>
  <div class="brief"><section><h2><span class="calnav"><button type="button" data-n="-1" aria-label="이전 달">‹</button>${y}년 ${m}월<button type="button" data-n="1" aria-label="다음 달">›</button></span><small>날짜를 누르면 그날 내용이 나옵니다</small></h2>
  <div class="cal">${[...WD].map((w,i)=>`<div class="wd${i==0?' sun':i==6?' sat':''}">${w}</div>`).join('')}${cells.join('')}</div>
  ${ms.length?`<p class="note"><b>이달 재건축 일정</b><br>${ms.join('<br>')}</p>`:''}
- <p class="keys">${Object.values(KIND).map(k=>`<span class="ev ${k[1]}">${k[0]}</span>`).join('')}</p><p class="note">신규공개는 국토부 자료에 새로 나온 날, 계약은 계약서를 쓴 날 기준입니다. 계약은 신고까지 최대 30일이 걸려 최근 날짜는 나중에 늘어날 수 있습니다.</p></section>
+ <p class="keys">${Object.values(KIND).map(k=>`<span class="ev ${k[1]}">${k[0]}</span>`).join('')}</p><p class="note">매매는 2026년 12월부터 국토부 자료에 새로 공개된 날, 그 이전 달은 계약일 기준으로 표시합니다. 계약일은 날짜를 누르면 나옵니다.</p></section>
  <section id="dayBox"></section></div>`;
  $('#bz').onclick=e=>{const z=e.target.dataset.z;if(z){BR.z=z;briefing()}};
  $('.calnav').onclick=e=>{const n=+e.target.dataset.n;if(n){BR.m=IN.addM(BR.m,n);const ds=Object.keys(E).filter(d=>d.startsWith(BR.m)).sort();BR.d=ds[ds.length-1]||BR.m+'-01';briefing()}};
  $('.cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;BR.d=b.dataset.d;document.querySelectorAll('.day.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');dayBox(E);if(innerWidth<900)$('#dayBox').scrollIntoView({behavior:'smooth',block:'start'})};
  dayBox(E)}
 function dayBox(E){
- const e=E[BR.d]||{o:[],d:[],p:[],c:[],y:[]},dt=new Date(BR.d+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
- const dl=d=>{const p=prevDeal(d),v=p.b?d[6]-p.b[6]:null;return{p,v,nm:`${ZN[d[0]]} ${d[1]} ${d[3]||'-'}평`,fl:`${d[4]!='-'?d[4]+'동 ':''}${d[5]}층`}};
- const row=(d,k)=>{const x=dl(d);txt.push(`- ${x.nm} ${x.fl} ${f(d[6])}억${k!='c'&&x.v?` (직전 같은 평형 대비 ${x.v>0?'+':'−'}${f(Math.abs(x.v))}억)`:''}${k!='c'&&x.p.high?' [신고가]':''}${k=='o'?` · 계약일 ${d[2]}`:''}`);
-  return`<li><div><b>${x.nm}</b><small>${x.fl}${k=='d'?'':' · 계약일 '+d[2]}${d[13]=='직거래'?' · 직거래':''}</small>${d[15]?`<small>${esc(d[15])}</small>`:''}</div><div class="amt${k=='c'?' dead':''}"><b>${f(d[6])}억</b>${k!='c'&&x.v!=null?`<small class="${cls(x.v)}">${x.v>0?'▲':x.v<0?'▼':''}${f(Math.abs(x.v))||0}${x.p.high?' 신고가':''}</small>`:''}</div></li>`};
+ const e=E[BR.d]||{o:[],p:[],c:[],y:[]},dt=new Date(BR.d+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
+ const dl=d=>{const rr=reReport(d),p=rr?{b:null,high:false}:prevDeal(d),v=p.b?+(d[6]-p.b[6]).toFixed(2):null;return{p,v,rr,nm:`${ZN[d[0]]} ${d[1]} ${d[3]||'-'}평`,fl:`${d[4]!='-'?d[4]+'동 ':''}${d[5]}층`}};
+ const row=(d,k)=>{const x=dl(d);txt.push(`- ${x.nm} ${x.fl} ${f(d[6])}억${k!='c'&&x.v?` (직전 같은 평형 대비 ${x.v>0?'+':'−'}${f(Math.abs(x.v))}억)`:''}${k!='c'&&x.p.high?' [신고가]':''}${k!='c'&&x.rr?' [해제 후 재신고]':''}${k=='o'?` · 계약일 ${d[2]}`:''}`);
+  return`<li><div><b>${x.nm}</b><small>${x.fl} · 계약일 ${d[2]}${d[13]=='직거래'?' · 직거래':''}</small>${d[15]?`<small>${esc(d[15])}</small>`:''}</div><div class="amt${k=='c'?' dead':''}"><b>${f(d[6])}억</b>${k!='c'&&x.v!=null?`<small class="${cls(x.v)}">${x.v>0?'▲':x.v<0?'▼':''}${f(Math.abs(x.v))||0}${x.p.high?' 신고가':''}</small>`:k!='c'&&x.rr?'<small>재신고</small>':''}</div></li>`};
  const prow=p=>{txt.push(`- ${ZN[p[0]]} ${p[1]} ${permitLabel(p)}`);return`<li><div><b>${ZN[p[0]]} ${p[1]}</b><small>${esc(p[6]||'')}</small></div><div class="amt"><small class="${p[4]=='no'?'up':''}">${permitLabel(p)}</small></div></li>`};
  const yrow=p=>{const q=p[6]!=null?pledgeBase(p):null,v=q?q.v:null,nm=`${ZN[p[0]]} ${p[1]} ${p[3]||'-'}평`,fl=[p[4]?p[4]+'동':'',p[5]?p[5]+'층':''].filter(Boolean).join(' '),st=p[7]&&p[7]!='약정중'?' · '+p[7]:'',memo=/\d+\s*호/.test(p[13]||'')?'':p[13]; // 호수는 표시하지 않는다
   txt.push(`- ${nm} ${fl?fl+' ':''}${f(p[6])}억${q?` (최근 ${q.t} 대비 ${v>0?'+':v<0?'−':''}${f(Math.abs(v))}억)`:''} · 약정일 ${p[2]}${st}`);
   return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f(p[6])}억</b>${v!=null?`<small class="${cls(v)}">${v>0?'▲':v<0?'▼':''}${f(Math.abs(v))}</small><small>${q.t} 대비</small>`:''}</div></li>`};
- const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${t} ${e[k].length}건</h3><ul class="dl">${e[k].map(r=>fn(r,k)).join('')}</ul>`};
- const h=blk('o','새로 공개된 실거래',row)+blk('d','이날 계약한 거래',row)+blk('p','토지거래허가',prow)+blk('c','해제 신고',row)+blk('y','매매약정',yrow)+(e.y.length?(txt.push('※ '+PNOTE),`<p class="note">※ ${PNOTE}</p>`):'');
- $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h||'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?'<button type="button" id="cp" class="main">브리핑 글 복사</button><p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 비교 대상에서 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
+ const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${e[k].length}건</h3><ul class="dl">${e[k].map(r=>fn(r,k)).join('')}</ul>`};
+ const h=blk('o','매매 실거래',row)+blk('p','토지허가',prow)+blk('c','매매해제',row)+blk('y','매매약정',yrow)+(e.y.length?(txt.push('※ '+PNOTE),`<p class="note">※ ${PNOTE}</p>`):'');
+ $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h||'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?'<button type="button" id="cp" class="main">브리핑 글 복사</button><p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
  if(h)$('#cp').onclick=ev=>copyText(`[압구정 재건축 데일리브리핑] ${BR.d.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
 function copyText(t,b){const ok=()=>{const o=b.textContent;b.textContent='복사했습니다';setTimeout(()=>b.textContent=o,1500)},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();ok()};
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,alt):alt()}
