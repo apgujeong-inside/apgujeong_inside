@@ -2,14 +2,15 @@
 <body style="font-family:Pretendard,system-ui,sans-serif;max-width:520px;margin:auto;padding:16px;color:#0B2E3B;background:#F2EFE6">
 <h2>데이타랩 데이터 갱신</h2>
 <p>1. 실거래·토지거래허가 DB 엑셀<br><input type="file" id="a" accept=".xlsx"></p>
-<p>2. 매매약정 엑셀 (없으면 비워 두기)<br><input type="file" id="b" accept=".xlsx"></p>
+<p>2. 매매약정 엑셀 (1번 파일 안에 매매약정_DB 탭이 있으면 비워 두기)<br><input type="file" id="b" accept=".xlsx"></p>
 <p><button id="go" style="background:#12796F;color:#fff;border:0;border-radius:8px;padding:10px 16px">data.json 만들기</button></p><p id="msg"></p>
 <footer style="background:#0B2E3B;color:#F2EFE6;padding:12px">압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="convert.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="convert.js?v=22"></script>
 <script>
 const $=i=>document.getElementById(i),read=async f=>f?XLSX.read(await f.arrayBuffer()):null;
 $('go').onclick=async()=>{try{if(!$('a').files[0])throw new Error('1번 파일을 골라 주세요.');
 const old=await(await fetch('data.json',{cache:'no-store'})).json(),D=convert(XLSX,old,await read($('a').files[0]),await read($('b').files[0]));
 const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(D)]));l.download='data.json';l.click();
-$('msg').textContent=`완료: 실거래 ${D.deals.length}건, 허가 ${D.permits.length}건, 약정 ${D.pledges.length}건. 내려받은 data.json을 GitHub datalab 폴더에 올려 주세요.`}catch(e){$('msg').textContent='실패: '+e.message}};
+const C=compareData(old,D),same=!C.deals.length&&!C.permits.length&&!C.pledges.length;
+$('msg').innerText=(same?'⚠ 새로 들어온 내용이 없습니다. 최신 엑셀이 맞는지 확인해 주세요.':`새로 들어온 내용: 실거래 ${C.deals.length}건(해제 변경 포함), 허가 ${C.permits.length}건, 약정 ${C.pledges.length}건`)+(C.lost>0?`\n⚠ 실거래가 이전보다 ${C.lost}건 줄었습니다. 파일을 확인해 주세요.`:'')+`\n전체: 실거래 ${D.deals.length}건, 허가 ${D.permits.length}건, 약정 ${D.pledges.length}건 · 기준일 ${D.asof}\n내려받은 data.json을 GitHub datalab 폴더에 올려 주세요.`}catch(e){$('msg').textContent='실패: '+e.message}};
 </script></body></html>

@@ -6,6 +6,11 @@ const cls=x=>x>0?'up':x<0?'down':'';
 const zoneBar=(id,on,all='전체')=>`<div class="seg" id="${id}">${[['all',all],...Z.map(z=>[z,z+'구역'])].map(([k,t])=>`<button type="button" data-z="${k}" class="${k==on?'on':''}">${t}</button>`).join('')}</div>`;
 const IS=()=>D._is||(D._is=(()=>{const M=IN.build(D);return{M,S:IN.longSeries(M),pl:IN.pipeline(D),est:IN.recentModel(M),bt:IN.backtest(M)}})());
 
+/* ───────── 매매약정 ───────── */
+// 약정가를 같은 단지·평형의 오늘 환산 시세와 비교
+function pledgeGap(p){const e=IS().est.est(p[1]+'|'+p[3],parseInt(p[5])<=3);return{e,g:e&&p[6]?p[6]/e-1:null}}
+function pledgeTable(a){return table(['약정일','구역','단지','평','동','층','약정가<br>(억)','오늘 환산<br>시세(억)','시세<br>대비','지분<br>평당가','공시가<br>배수','상태','메모'],a.map(p=>{const x=pledgeGap(p);return tr([p[2],p[0],p[1],p[3]||'-',p[4]||'-',p[5]||'-',`<b>${p[6]==null?'-':p[6].toFixed(2)}</b>`,x.e?f(x.e,1):'-',x.g==null?'-':`<span class="${cls(x.g)}">${pc(x.g)}</span>`,f(p[11]),f(p[9]),p[7]||'-',esc(p[13])])}))+'<p class="note">약정은 토지거래허가를 받기 전에 금액을 정한 단계입니다. 아직 국토부에 신고된 거래가 아니며 허가 결과나 사정에 따라 해지될 수 있습니다.</p>'}
+
 /* ───────── 데일리브리핑 (달력) ───────── */
 let BR={z:'all',m:null,d:null};
 const KIND={o:['신규공개','k-o'],d:['계약','k-d'],p:['허가','k-p'],c:['해제','k-c'],y:['약정','k-y']};
@@ -17,14 +22,14 @@ const permitLabel=p=>p[4]=='no'?'불허가':p[4]=='cancel'?'취소':String(p[5])
 function briefing(){
  if(!BR.m){BR.d=D.asof;BR.m=D.asof.slice(0,7)}
  const E=events(BR.z),y=+BR.m.slice(0,4),m=+BR.m.slice(5),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),last=new Date(Date.UTC(y,m,0)).getUTCDate(),sum=(ym,k)=>Object.keys(E).filter(d=>d.startsWith(ym)).reduce((s,d)=>s+E[d][k].length,0),pm=IN.addM(BR.m,-1);
- const K=k=>`<div><small>${m}월 ${KIND[k][0]}</small><b>${sum(BR.m,k)}건</b><span>${k=='o'&&pm<'2026-12'?'공개일은 2026.12부터 기록':'전월 전체 '+sum(pm,k)+'건'}</span></div>`;
+ const K=k=>`<div><small>${m}월 ${KIND[k][0]}</small><b>${sum(BR.m,k)}건</b><span>${(k=='o'||k=='y')&&pm<'2026-12'?'2026.12부터 기록':'전월 전체 '+sum(pm,k)+'건'}</span></div>`;
  const cells=[];for(let i=0;i<first;i++)cells.push('<div class="day off"></div>');
  for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=E[dt],w=(first+d-1)%7;
   const chips=e?Object.keys(KIND).filter(k=>e[k].length).map(k=>`<span class="ev ${KIND[k][1]}"><i>${KIND[k][0]}</i> ${e[k].length}</span>`).join(''):'';
   cells.push(`<button type="button" class="day${dt==BR.d?' sel':''}${w==0?' sun':w==6?' sat':''}${dt==D.asof?' today':''}" data-d="${dt}" aria-label="${m}월 ${d}일"><b>${d}</b>${chips}</button>`)}
  while(cells.length%7)cells.push('<div class="day off"></div>');
  const ms=Z.filter(z=>BR.z=='all'||z==BR.z).flatMap(z=>((D.stages.zones[z]||{}).schedule||[]).filter(r=>r[1].startsWith(BR.m.replace('-','.'))).map(r=>`${z}구역 ${r[2]} (${r[1]} 예정)`));
- $('#m').innerHTML=zoneBar('bz',BR.z,'전체 구역')+`<div class="kpi four">${['o','d','p','c'].map(K).join('')}</div>
+ $('#m').innerHTML=zoneBar('bz',BR.z,'전체 구역')+`<div class="kpi five">${['o','d','p','y','c'].map(K).join('')}</div>
  <div class="brief"><section><h2><span class="calnav"><button type="button" data-n="-1" aria-label="이전 달">‹</button>${y}년 ${m}월<button type="button" data-n="1" aria-label="다음 달">›</button></span><small>날짜를 누르면 그날 내용이 나옵니다</small></h2>
  <div class="cal">${[...WD].map((w,i)=>`<div class="wd${i==0?' sun':i==6?' sat':''}">${w}</div>`).join('')}${cells.join('')}</div>
  ${ms.length?`<p class="note"><b>이달 재건축 일정</b><br>${ms.join('<br>')}</p>`:''}
@@ -40,7 +45,7 @@ function dayBox(E){
  const row=(d,k)=>{const x=dl(d);txt.push(`- ${x.nm} ${x.fl} ${f(d[6])}억${k!='c'&&x.v?` (직전 같은 평형 대비 ${x.v>0?'+':'−'}${f(Math.abs(x.v))}억)`:''}${k!='c'&&x.p.high?' [신고가]':''}${k=='o'?` · 계약일 ${d[2]}`:''}`);
   return`<li><div><b>${x.nm}</b><small>${x.fl}${k=='d'?'':' · 계약일 '+d[2]}${d[13]=='직거래'?' · 직거래':''}</small>${d[15]?`<small>${esc(d[15])}</small>`:''}</div><div class="amt${k=='c'?' dead':''}"><b>${f(d[6])}억</b>${k!='c'&&x.v!=null?`<small class="${cls(x.v)}">${x.v>0?'▲':x.v<0?'▼':''}${f(Math.abs(x.v))||0}${x.p.high?' 신고가':''}</small>`:''}</div></li>`};
  const prow=p=>{txt.push(`- ${ZN[p[0]]} ${p[1]} ${permitLabel(p)}`);return`<li><div><b>${ZN[p[0]]} ${p[1]}</b><small>${esc(p[6]||'')}</small></div><div class="amt"><small class="${p[4]=='no'?'up':''}">${permitLabel(p)}</small></div></li>`};
- const yrow=p=>{txt.push(`- ${ZN[p[0]]} ${p[1]} ${p[6]||''}`);return`<li><div><b>${ZN[p[0]]} ${p[1]}</b><small>${esc(p[6]||'')}</small></div></li>`};
+ const yrow=p=>{const x=pledgeGap(p),w=`${p[4]?p[4]+'동 ':''}${p[5]?p[5]+'층':''}`;txt.push(`- ${ZN[p[0]]} ${p[1]} ${p[3]}평 ${w} 약정 ${f(p[6])}억`);return`<li><div><b>${ZN[p[0]]} ${p[1]} ${p[3]}평</b><small>${w} · ${esc(p[7])}</small>${p[13]?`<small>${esc(p[13])}</small>`:''}</div><div class="amt"><b>${f(p[6])}억</b>${x.g==null?'':`<small class="${cls(x.g)}">시세 대비 ${pc(x.g)}</small>`}</div></li>`};
  const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${t} ${e[k].length}건</h3><ul class="dl">${e[k].map(r=>fn(r,k)).join('')}</ul>`};
  const h=blk('o','새로 공개된 실거래',row)+blk('d','이날 계약한 거래',row)+blk('p','토지거래허가',prow)+blk('c','해제 신고',row)+blk('y','매매약정',yrow);
  $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h||'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?'<button type="button" id="cp" class="main">브리핑 글 복사</button><p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
@@ -80,6 +85,8 @@ function insight(){
  if(br.n>=3)say.push(`최근 90일 거래 ${br.n}건 가운데 <b>${br.lo}건이 1년 최저가</b>, ${br.hi}건이 1년 최고가였습니다.${br.n<8?' 건수가 적어 참고용입니다.':br.hi==0&&br.lo/br.n>.3?' 아직 싸게 파는 거래가 시장을 이끄는 모습입니다.':br.hi>br.lo?' 오르는 거래가 더 많습니다.':''}`);
  say.push(`토지거래허가를 받고 아직 계약 신고가 안 보이는 물건이 <b>${wz.length}건</b>입니다. 과거 전환율로 보면 약 ${Math.round(ex)}건이 더 계약으로 잡힐 수 있습니다.`);
  if(re.length>=3)say.push(`최근 180일에 해제 후 다시 신고한 거래 ${re.length}건은 평균 ${pc(IN.mean(re.map(r=>r.v/(r.d[6]-r.v))))} 금액이 조정됐습니다.`);
+ const yl=inz(D.pledges).filter(p=>p[6]&&!/해지|취소/.test(p[7])).map(p=>({p,...pledgeGap(p)})).filter(o=>o.g!=null),ya=IN.mean(yl.map(o=>o.g));
+ if(yl.length)say.splice(1,0,`아직 신고 전인 <b>매매약정 ${yl.length}건은 오늘 환산 시세보다 평균 ${Math.abs(ya*100).toFixed(1)}% ${ya<0?'낮은':'높은'} 금액</b>에 맺어졌습니다.${yl.length<5?' 건수가 적어 참고용입니다.':ya<-.05?' 이대로 신고되면 앞으로 나올 실거래가가 더 낮아질 수 있습니다.':ya>.05?' 이대로 신고되면 앞으로 나올 실거래가가 높아질 수 있습니다.':''}`);
  // 선행지표
  const pm=[];for(let m='2025-11';m<=asof.slice(0,7);m=IN.addM(m,1))pm.push(m);
  const cP=pm.map(m=>plz.rows.filter(r=>r.p[2].startsWith(m)).length),cD=pm.map(m=>inz(D.deals).filter(d=>d[8]!=2&&d[2].startsWith(m)).length);
@@ -94,14 +101,15 @@ function insight(){
  <div><small>허가 후 계약 대기</small><b>${wz.length}건</b><span>약 ${Math.round(ex)}건 계약 예상</span></div></div>
  <section class="say"><h2><i>01</i>지금 시장 한눈에<small>데이터가 바뀌면 문장도 바뀝니다</small></h2><ul>${say.map(t=>`<li>${t}</li>`).join('')}</ul><button type="button" id="icp" class="main">요약 글 복사</button></section>
  <section><h2><i>02</i>압구정 가격지수<small>평형·단지·저층 차이를 걷어낸 가격 흐름</small></h2><div class="seg sm" id="rng"><button type="button" data-r="s" class="on">최근 3년 (월)</button><button type="button" data-r="l">2006년부터 (분기)</button></div><div id="ixc"></div></section>
- <section><h2><i>03</i>먼저 움직이는 신호<small>허가 → 계약 → 신고</small></h2>
+ <section><h2><i>03</i>매매약정이 보내는 신호<small>국토부 신고 전에 보이는 가격</small></h2>${yl.length?pledgeChart(yl,ya):'<p class="note">이 구역에는 등록된 약정이 없습니다.</p>'}</section>
+ <section><h2><i>04</i>먼저 움직이는 신호<small>허가 → 계약 → 신고</small></h2>
  <div class="flow"><div><small>토지거래허가</small><b>100건</b></div><i>→</i><div><small>계약으로 이어짐 (추정)</small><b>${(Q0.conv*100).toFixed(0)}건</b></div><i>→</i><div><small>허가에서 계약까지</small><b>중간값 ${Q0.lag}일</b></div></div>
  ${legend([['허가','var(--c1)','sq'],['계약','var(--c2)','sq']])}${bars()}${tv(['월','허가','계약'],pm.map((m,i)=>tr([m,cP[i],cD[i]])))}
  <p class="note">허가가 늘면 계약 건수가 뒤따라 늘어나므로, 국토부 실거래가보다 먼저 거래량을 짐작할 수 있습니다. 같은 구역·단지에서 허가일 뒤 120일 안의 첫 계약을 짝지은 추정이며, 최근 두 달 계약은 신고가 덜 끝나 적게 보입니다.</p></section>
- <section><h2><i>04</i>구역 × 평형 매트릭스<small>칸을 누르면 거래 내역이 나옵니다</small></h2><div class="seg sm" id="met">${[['chg','최근 6개월 변화'],['jp','지분평당가'],['gm','공시가배수'],['n','거래 건수']].map(([k,t])=>`<button type="button" data-k="${k}" class="${k==IV.met?'on':''}">${t}</button>`).join('')}</div><div id="mx"></div><div id="mxd"></div></section>
- <section><h2><i>05</i>저평가 지도<small>왼쪽 아래일수록 상대적으로 싼 단지·평형</small></h2><div id="map"></div></section>
- <section><h2><i>06</i>오늘 시세 환산기<small>거래가 뜸한 평형도 지금 가격으로 환산</small></h2><div id="avm"></div></section>
- <section><h2><i>07</i>앞으로의 전망<small>예측이 아니라 과거 비슷한 국면의 기록</small></h2><div id="out7"></div><h3>앞으로 가격에 영향을 줄 일정</h3><ul class="tl">${ev.map(r=>`<li><b>${r[0]}</b>${r[1]}</li>`).join('')}</ul></section>
+ <section><h2><i>05</i>구역 × 평형 매트릭스<small>칸을 누르면 거래 내역이 나옵니다</small></h2><div class="seg sm" id="met">${[['chg','최근 6개월 변화'],['jp','지분평당가'],['gm','공시가배수'],['n','거래 건수']].map(([k,t])=>`<button type="button" data-k="${k}" class="${k==IV.met?'on':''}">${t}</button>`).join('')}</div><div id="mx"></div><div id="mxd"></div></section>
+ <section><h2><i>06</i>저평가 지도<small>왼쪽 아래일수록 상대적으로 싼 단지·평형</small></h2><div id="map"></div></section>
+ <section><h2><i>07</i>오늘 시세 환산기<small>거래가 뜸한 평형도 지금 가격으로 환산</small></h2><div id="avm"></div></section>
+ <section><h2><i>08</i>앞으로의 전망<small>예측이 아니라 과거 비슷한 국면의 기록</small></h2><div id="out7"></div><h3>앞으로 가격에 영향을 줄 일정</h3><ul class="tl">${ev.map(r=>`<li><b>${r[0]}</b>${r[1]}</li>`).join('')}</ul></section>
  <details class="help card"><summary>계산 방법과 정확도 보기</summary><p class="note"><b>가격지수:</b> 어떤 달에 큰 평형이 많이 팔리면 단순 평균은 올라 보입니다. 그래서 같은 단지·같은 평형끼리의 가격 변화만 모아 지수로 만들었고, 1~3층의 가격 차이(평균 ${pc(M.R.lo)})도 뺐습니다. 해제·직거래는 제외했고 월별 값은 최근 3개월을 묶은 평균입니다.<br><b>환산 시세 정확도:</b> 최근 12개월 거래 ${bt.n}건을 그 달 이전 자료만으로 미리 추정해 실제와 비교하니 평균 오차 ${(bt.mae*100).toFixed(1)}%, 오차 10% 이내가 ${(bt.in10*100).toFixed(0)}%였습니다. 하락기에는 실제보다 높게, 상승기에는 낮게 나오는 경향이 있습니다.<br><b>빠진 것:</b> 향, 한강 조망, 내부 수리, 급매 사정, 매도자 세금은 자료에 없어 반영하지 못합니다. 건수가 적은 구역은 한 건에도 크게 흔들립니다.</p></details>`;
  $('#iz').onclick=e=>{const k=e.target.dataset.z;if(k){IV.z=k;IV.k=null;insight()}};
  $('#icp').onclick=e=>copyText(`[압구정 재건축 가격 인사이트] ${asof} 기준 · ${zn}\n${say.map(t=>'- '+t.replace(/<[^>]+>/g,'')).join('\n')}\n\n${FOOT}`,e.target);
@@ -112,6 +120,11 @@ function insight(){
  $('#rng').onclick=e=>{const r=e.target.dataset.r;if(r){[...$('#rng').children].forEach(b=>b.classList.toggle('on',b==e.target));drawIx(r)}};
  matrix(M);$('#met').onclick=e=>{const k=e.target.dataset.k;if(k){IV.met=k;[...$('#met').children].forEach(b=>b.classList.toggle('on',b==e.target));matrix(M)}};
  valueMap(M,est);avm(M,est,bt);outlook(S);bindTips($('#m'))}
+// 약정가(점)와 오늘 환산 시세(세로 선)의 차이
+function pledgeChart(yl,ya){const a=yl.slice().sort((x,y)=>x.g-y.g),lo=Math.min(-.05,...a.map(o=>o.g))*1.12,hi=Math.max(.05,...a.map(o=>o.g))*1.12,X=v=>(v-lo)/(hi-lo)*100;
+ return`<div class="tiles"><div class="tile">약정 건수<b>${a.length}건</b><small>해지·취소 제외</small></div><div class="tile">환산 시세 대비 평균<b class="${cls(ya)}">${pc(ya)}</b><small>가장 낮은 약정 ${pc(a[0].g)}</small></div><div class="tile">약정 공시가배수 평균<b>${f(IN.mean(a.map(o=>o.p[9]).filter(Boolean)))}배</b><small>매매가 ÷ 공시가</small></div></div>
+ <div class="pg">${a.map(o=>`<div><span><b>${o.p[1]} ${o.p[3]}평</b> <small>${o.p[4]?o.p[4]+'동 ':''}${o.p[5]?o.p[5]+'층':''} · ${o.p[2].slice(5).replace('-','/')}</small></span><div class="pb"><i class="ax" style="left:${X(0)}%"></i><i class="bd" style="left:${Math.min(X(o.g),X(0))}%;width:${Math.abs(X(o.g)-X(0))}%;background:${o.g<0?'var(--neg)':'var(--pos)'}"></i></div><span class="r"><b>${f(o.p[6])}억</b> <small>시세 ${f(o.e,1)} · <span class="${cls(o.g)}">${pc(o.g)}</span></small></span></div>`).join('')}</div>
+ <p class="note">점선이 같은 단지·평형의 오늘 환산 시세이고, 막대가 왼쪽으로 길수록 시세보다 싸게 약정한 것입니다. 약정은 허가 전 단계라 해지될 수 있고, 세입자 승계나 잔금 조건, 급한 사정 때문에 낮아졌을 수도 있습니다. 직접 등록한 약정만 모은 것이라 시장 전체를 대표하지는 않습니다.</p>`}
 function matrix(M){
  const B=[[0,30,'30평 미만'],[30,40,'30평대'],[40,50,'40평대'],[50,60,'50평대'],[60,70,'60평대'],[70,999,'70평 이상']],a=D.asof,h1=IN.shift(a,-182),h2=IN.shift(a,-365),k=IV.met;
  const cell=(z,b)=>{const o=M.rec.filter(r=>r.z==z&&r.d[3]>=b[0]&&r.d[3]<b[1]),n6=o.filter(r=>r.d[2]>h1),p6=o.filter(r=>r.d[2]>h2&&r.d[2]<=h1),y=o.filter(r=>r.d[2]>h2);

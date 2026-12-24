@@ -54,7 +54,7 @@ iframe{width:100%;height:80vh;border:0;background:#fff;border-radius:12px}
 
 /* 데일리브리핑 · 인사이트 */
 nav button{padding-left:8px;padding-right:8px}
-.kpi.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi.four{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi.five{grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:16px;width:fit-content;max-width:100%}.seg.sm{background:var(--soft)}.seg button{border:0;background:none;font-weight:700;font-size:14px;padding:7px 14px;color:var(--sub)}.seg button.on{background:var(--acc);color:var(--card)}
 .main{display:block;width:100%;margin-top:16px;background:#12796F;border-color:#12796F;color:#fff;font-weight:700}
 .brief{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
@@ -78,11 +78,14 @@ details.help.card{background:var(--card);border:1px solid var(--line);border-rad
 iframe.em{height:900px;background:#fff;border-radius:0;overflow:hidden;color-scheme:light}:root[data-theme=dark] section:has(iframe.em){background:#fff;color:#0B2E3B;--sub:#5A6A72;--line:#E4E0D4}.keys{display:none;gap:4px;margin:10px 0 0}
 .vbar{position:sticky;top:54px;z-index:4;background:#0B2E3B;color:#fff;border-radius:10px;padding:12px 18px;font-weight:800;margin-bottom:14px;border-left:6px solid #C2552E}.vbar.state-ok{border-left-color:#2FA897}.vbar.state-cond,.vbar.state-idle{border-left-color:#E0A800}
 @media(max-width:1000px){.brief{grid-template-columns:1fr}}
+@media(max-width:900px){.kpi.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.kpi.four{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.four div:last-child{grid-column:auto;border-left:1px solid var(--line)}.day{min-height:74px;padding:4px 2px;gap:2px}.day b{font-size:12px;text-align:center}.day.today b:after{content:""}.ev{padding:1px 2px;text-align:center;font-size:10px}.day .ev i{display:none}h3 .ev{padding:2px 6px}.seg button{padding:7px 9px;font-size:13px}.flow{flex-direction:column;align-items:stretch;gap:6px}.flow>i{text-align:center;transform:rotate(90deg)}.rg>div{grid-template-columns:1fr 1fr;gap:8px}.rg .rb{grid-column:1/-1;order:3}.say li{font-size:14px}.cw svg{min-width:520px}.keys{display:flex}.keys .ev{padding:2px 7px}}
+.pg>div{display:grid;grid-template-columns:230px minmax(0,1fr) 200px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.pg small{font-size:12px;color:var(--sub)}.pg small .up{color:var(--pos)}.pg small .down{color:var(--neg)}.pg .r{text-align:right}.pb{position:relative;height:20px}.pb i{position:absolute}.pb .bd{top:4px;height:12px;border-radius:3px}.pb .ax{top:0;height:20px;border-left:1px dashed var(--sub);z-index:1}
+@media(max-width:700px){.pg>div{grid-template-columns:1fr auto;gap:4px 10px}.pg .pb{grid-column:1/-1;order:3}}
 </style></head><body>
 <header><div class="wrap top"><div class="brand"><i></i>압구정 인사이드 데이타랩</div><a class="tel" href="tel:01021320815">010-2132-0815</a></div><div class="wrap hero"><div><h1>압구정 재건축 시장을 매일 데이타로 기록합니다</h1><p>압구정인사이드 · 1~6구역 실거래 · 토지거래허가 · 분담금 · 투자금액</p></div><div class="meta"><span id="asof"></span><button id="mode" type="button">밝게 / 어둡게</button></div></div></header><nav><div class="wrap" id="nav"></div></nav><main id="m">데이터를 불러오는 중…</main>
 <footer>압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
-<script src="insight.js?v=20"></script><script src="views.js?v=20"></script>
+<script src="insight.js?v=22"></script><script src="views.js?v=22"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -142,7 +145,7 @@ function zone(z){
   else if(k=='p'){const all=D.permits.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2])),bok=r=>String(r[5]).includes('복지편익');
    const show=only=>{const a=all.filter(r=>!only||bok(r)||r[4]=='no');$('#ptb').innerHTML=table(['일자','단지','처분','이용목적','주소'],a.map(r=>tr([r[2],r[1],r[4]=='no'?'<b style="color:#C2552E">불허가</b>':r[4]=='cancel'?'취소':'',bok(r)?'복지편익시설':'',r[6]||''])))};
    $('#list').innerHTML=`<p class="note"><label class="inl"><input type="checkbox" id="only"> 복지편익시설·불허가 건만 보기</label></p><div id="ptb"></div>`;$('#only').onchange=e=>show(e.target.checked);show(false)}
-  else{const a=D.pledges.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2]));$('#list').innerHTML=table(['일자','단지','내용'],a.map(r=>tr([r[2],r[1],r[6]||''])))}};
+  else{const a=D.pledges.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2]));$('#list').innerHTML=pledgeTable(a)}};
  $('#kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...$('#kind').children].forEach(b=>b.classList.toggle('on',b==e.target));list(k)};list('d');
  calcRun(z);
 }

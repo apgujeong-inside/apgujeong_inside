@@ -36,7 +36,7 @@ G.IN={build,fit,clean,key,low,qtr,addM,shift,mean,med,sd};
 })(typeof window=='undefined'?globalThis:window);
 (function(G){const I=G.IN,DAY=864e5;
 // 허가 단지명 → 실거래 단지명 후보 ('현대6,7차' → 현대6차·현대7차)
-const names=s=>{const out=[];String(s).replace(/\s/g,'').split('·').forEach(p=>{const m=p.match(/^(\D+)([\d,]+)차$/);if(m)m[2].split(',').forEach(n=>out.push(m[1]+n+'차'));else out.push(p)});return out};
+const names=s=>{const out=[];String(s).replace(/\(.*?\)/g,'').replace(/\s/g,'').split('·').forEach(p=>{const m=p.match(/^(\D+)([\d,]+)차$/);if(m)m[2].split(',').forEach(n=>out.push(m[1]+n+'차'));else out.push(p)});return out};
 // 허가 → 계약 짝짓기: 같은 구역·단지에서 허가일 이후 가장 먼저 나온 계약과 연결(추정)
 function pipeline(D,win=120){
  const P=D.permits.filter(p=>p[4]=='ok'&&String(p[5]).includes('주거')).sort((a,b)=>a[2].localeCompare(b[2]));
