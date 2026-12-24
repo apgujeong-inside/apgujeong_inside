@@ -132,12 +132,24 @@ footer{background:#C7DAD9;color:#17211F}.ft{display:flex;flex-wrap:wrap;align-it
 @media(max-width:760px){.many{display:none!important}.day .few{display:block}.day{min-height:62px}.map .zp,.map .mt{display:none}.map svg text.zn{font-size:46px}.kpi.four{grid-template-columns:repeat(2,minmax(0,1fr))}#flt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){main{grid-template-columns:16px minmax(0,1fr) 16px}.wrap{padding-left:16px;padding-right:16px}header{padding:0 16px}#nav{flex-basis:calc(100% + 32px);margin:0 -16px;padding:0 16px}.brand{font-size:21px}.act .pc{display:none}.act a{padding:7px 12px;font-size:14px}section{padding-top:48px}h2{font-size:24px}h2 small{margin-left:0;width:100%}.pgh{padding:30px 0 20px}.pgh .as{margin-left:0;width:100%}.hero{padding:34px 0 26px}.as2{margin-top:-14px!important}.kpi b{font-size:22px}.zt{gap:4px}.zt button{font-size:15px}#bz{gap:4px}#bz button{font-size:13px}.kd{gap:5px}.kd button{padding:8px 6px;text-align:center}.kd span{font-size:12px}.kd small{display:none}.kd b{font-size:19px}.cal{gap:4px}#dayBox{padding:20px 16px}.ds{max-height:none}.ct{border-left:0;border-top:1px solid #8FADA9;padding:24px 0 0;width:100%}.nm{flex-basis:100%}.find input{height:54px;padding:0 14px;font-size:17px}.find form button{padding:0 20px}#kind button{font-size:14px}}
 #cmp h2{margin-top:36px!important;font-size:22px}
+
+/* 총 투자금액 : 매수 조건과 같은 바탕 */
+.total{background:var(--soft);border:1px solid var(--line);color:var(--ink)}.total small,.total p{color:var(--sub)}.total b{color:var(--num)}
+/* 글꼴 규칙 : 제목·구역 이름은 명조, 숫자·설명은 고딕 (지도와 같게) */
+:root{--sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.brand,h1,h2,h3,h4,.grp,.disc h2,.zt button,#bz button,#iz button,.lk,.mx>b:nth-child(7n+1){font-family:var(--serif)!important;font-weight:800}
+h2 i,h2 small,h2 .nu,h4 .nu,.nu,.dh h3,.calnav,.zi h2 span{font-family:var(--sans)!important}.dh h3{font-size:22px}h2 i,.dh h3,h4 .nu{font-weight:700}.zi h2 span{font-weight:400}
+.kpi b,.kd b,.tile b,.total b,#info b,.rank b,.flow b,.amt b,.rc b.p,#hits b.p,.zc b,.mx strong,#list b,.ct a.n{font-family:var(--sans);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0}
+h3{font-size:17px}h4,.grp{font-size:15px}.np{color:var(--sub)}.mx .em.np{background:none;border:1px dashed var(--line)}
+/* 세금·지위승계 불러오는 동안 */
+.fr{position:relative;min-height:420px}.fr .ld{position:absolute;top:24px;left:0;right:0;margin:0;text-align:center;color:var(--sub);font-size:15px}.fr iframe{visibility:hidden}.fr.ok iframe{visibility:visible}.fr.ok .ld{display:none}
+.vbar{background:var(--l1);color:var(--ink);border:1px solid var(--edge);border-left:6px solid var(--c1)}.vbar.state-ok{border-left-color:var(--num)}.vbar.state-cond,.vbar.state-idle{border-left-color:#E0A800}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener"><span class="pc">네이버 </span>블로그</a><a class="tel" href="tel:01021320815" aria-label="상담 전화 010-2132-0815">상담<span class="pc"> 010-2132-0815</span></a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="views.js?v=36"></script>
+<script src="insight.js?v=22"></script><script src="views.js?v=37"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -241,10 +253,11 @@ function compare(){
   const ys=[...new Set(a.map(d=>d[2].slice(0,4)))].sort().slice(-5);
   const from=new Date(Date.parse(D.asof)-365*864e5).toISOString().slice(0,10);
   const rows=Z.map(z=>{const q=a.filter(d=>d[0]==z),r=q.filter(d=>d[2]>from);return{z,q,r,x:avg(r.map(get[k]).filter(isFinite))}});
+  const no=z=>!hasPy(z,b,b==60?999:b+10),NP='<span class="np">평형 없음</span>';
   const max=Math.max(...rows.map(r=>r.x||0)),vals=rows.filter(r=>r.x).map(r=>r.x),min=Math.min(...vals);
-  $('#cmp').innerHTML='<h2>최근 12개월</h2>'+table(['구역','건수','비교값'],rows.map(r=>tr([r.z+'구역',r.r.length,r.x?`<span class="bar" style="width:${r.x/max*140}px"></span>${f(r.x)}`:'거래 없음'],k!='g'&&r.x==min?'best':'')))+
-  '<h2 style="margin-top:14px">연도별 평균</h2>'+table(['구역',...ys],rows.map(r=>tr([r.z+'구역',...ys.map(y=>{const s=r.q.filter(d=>d[2].startsWith(y));return s.length?`${f(avg(s.map(get[k]).filter(isFinite)))} (${s.length})`:'-'})])))+
-  '<p class="note">괄호는 거래 건수, 해제 거래는 제외합니다. 노란 막대는 비교값이 가장 낮은 구역입니다. 건수가 적으면 평균이 크게 흔들리고, 동·층·분담금 차이는 반영되지 않습니다.</p>'};
+  $('#cmp').innerHTML='<h2>최근 <span class="nu">12</span>개월</h2>'+table(['구역','건수','비교값'],rows.map(r=>tr([r.z+'구역',no(r.z)?'-':r.r.length,r.x?`<span class="bar" style="width:${r.x/max*140}px"></span>${f(r.x)}`:no(r.z)?NP:'거래 없음'],k!='g'&&r.x==min?'best':'')))+
+  '<h2 style="margin-top:14px">연도별 평균</h2>'+table(['구역',...ys],rows.map(r=>tr([r.z+'구역',...ys.map(y=>{if(no(r.z))return NP;const s=r.q.filter(d=>d[2].startsWith(y));return s.length?`${f(avg(s.map(get[k]).filter(isFinite)))} (${s.length})`:'-'})])))+
+  '<p class="note">"평형 없음"은 그 구역에 해당 평형대 세대가 없다는 뜻입니다. 괄호는 거래 건수, 해제 거래는 제외합니다. 노란 막대는 비교값이 가장 낮은 구역입니다. 건수가 적으면 평균이 크게 흔들리고, 동·층·분담금 차이는 반영되지 않습니다.</p>'};
  $('#band').onchange=$('#met').onchange=run;run();
 }
 const tabs=[['b','오늘의 압구정'],['z','구역별 정보'],['i','가격 인사이트'],['c','실거래 비교'],['tax','부동산세금'],['check','지위승계 체크']];
