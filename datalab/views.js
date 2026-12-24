@@ -7,9 +7,14 @@ const zoneBar=(id,on,all='전체')=>`<div class="seg" id="${id}">${[['all',all],
 const IS=()=>D._is||(D._is=(()=>{const M=IN.build(D);return{M,S:IN.longSeries(M),pl:IN.pipeline(D),est:IN.recentModel(M),bt:IN.backtest(M)}})());
 
 /* ───────── 매매약정 ───────── */
+const PNOTE='매매약정은 정식 계약 전 단계로, 실제 계약 때 금액 등 내용이 변경되거나 수정될 수 있습니다.';
 // 약정가를 같은 단지·평형의 오늘 환산 시세와 비교
 function pledgeGap(p){const e=IS().est.est(p[1]+'|'+p[3],parseInt(p[5])<=3);return{e,g:e&&p[6]?p[6]/e-1:null}}
-function pledgeTable(a){return table(['약정일','구역','단지','평','동','층','약정가<br>(억)','오늘 환산<br>시세(억)','시세<br>대비','지분<br>평당가','공시가<br>배수','상태','메모'],a.map(p=>{const x=pledgeGap(p);return tr([p[2],p[0],p[1],p[3]||'-',p[4]||'-',p[5]||'-',`<b>${p[6]==null?'-':p[6].toFixed(2)}</b>`,x.e?f(x.e,1):'-',x.g==null?'-':`<span class="${cls(x.g)}">${pc(x.g)}</span>`,f(p[11]),f(p[9]),p[7]||'-',esc(p[13])])}))+'<p class="note">약정은 토지거래허가를 받기 전에 금액을 정한 단계입니다. 아직 국토부에 신고된 거래가 아니며 허가 결과나 사정에 따라 해지될 수 있습니다.</p>'}
+function pledgeTable(a){return table(['약정일','구역','단지','평','동','층','약정가<br>(억)','오늘 환산<br>시세(억)','시세<br>대비','지분<br>평당가','공시가<br>배수','상태','메모'],a.map(p=>{const x=pledgeGap(p);return tr([p[2],p[0],p[1],p[3]||'-',p[4]||'-',p[5]||'-',`<b>${p[6]==null?'-':p[6].toFixed(2)}</b>`,x.e?f(x.e,1):'-',x.g==null?'-':`<span class="${cls(x.g)}">${pc(x.g)}</span>`,f(p[11]),f(p[9]),p[7]||'-',esc(p[13])])}))+'<p class="note"><b>'+PNOTE+'</b> 아직 국토부에 신고된 거래가 아니며, 토지거래허가 결과나 사정에 따라 해지될 수도 있습니다.</p>'}
+
+// 같은 단지·평형에서 이 약정일보다 앞선 약정과 실거래 중 가장 최근 것 (같은 날이면 약정 우선, 약정끼리는 나중 등록분)
+function pledgeBase(p){const q=prevDeal(p).b;let b=null;D.pledges.forEach(o=>{if(o!==p&&o[1]==p[1]&&o[3]==p[3]&&o[6]&&o[2]<p[2]&&!/해지|취소/.test(o[7])&&(!b||o[2]>b[2]||(o[2]==b[2]&&(o[15]||0)>(b[15]||0))))b=o});
+ const y=b&&(!q||b[2]>=q[2]),r=y?b:q;return r?{v:+(p[6]-r[6]).toFixed(2),t:`${y?'약정':'실거래'} ${+r[2].slice(5,7)}/${+r[2].slice(8,10)} ${f(r[6])}억`}:null}
 
 /* ───────── 데일리브리핑 (달력) ───────── */
 let BR={z:'all',m:null,d:null};
@@ -17,7 +22,9 @@ const KIND={o:['신규공개','k-o'],d:['계약','k-d'],p:['허가','k-p'],c:['�
 function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||''))return;const o=E[dt]=E[dt]||{o:[],d:[],p:[],c:[],y:[]};o[k].push(r)},ok=r=>z=='all'||r[0]==z;
  D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else{add(d[2],'d',d);add(d[12],'o',d)}});
  D.permits.filter(ok).forEach(p=>add(p[2],'p',p));D.pledges.filter(ok).forEach(p=>add(p[2],'y',p));return E}
-function prevDeal(d){let b=null,mx=0;D.deals.forEach(o=>{if(o[8]!=2&&o[6]&&o[1]==d[1]&&o[3]==d[3]&&o[2]<d[2]){if(!b||o[2]>b[2])b=o;mx=Math.max(mx,o[6])}});return{b,high:b&&d[6]>mx}}
+// 원계약이 해제되고 다시 신고된 거래는 새 가격이 아니므로 비교 대상에서 뺀다
+const reReport=o=>/해제 후.*재신고/.test(o[15]||'');
+function prevDeal(d){let b=null,mx=0;D.deals.forEach(o=>{if(o[8]!=2&&o[6]&&o[1]==d[1]&&o[3]==d[3]&&o[2]<d[2]){if(!reReport(o)&&(!b||o[2]>b[2]))b=o;mx=Math.max(mx,o[6])}});return{b,high:b&&d[6]>mx}}
 const permitLabel=p=>p[4]=='no'?'불허가':p[4]=='cancel'?'취소':String(p[5]).includes('복지')?'복지편익시설':'허가';
 function briefing(){
  if(!BR.m){BR.d=D.asof;BR.m=D.asof.slice(0,7)}
@@ -45,10 +52,12 @@ function dayBox(E){
  const row=(d,k)=>{const x=dl(d);txt.push(`- ${x.nm} ${x.fl} ${f(d[6])}억${k!='c'&&x.v?` (직전 같은 평형 대비 ${x.v>0?'+':'−'}${f(Math.abs(x.v))}억)`:''}${k!='c'&&x.p.high?' [신고가]':''}${k=='o'?` · 계약일 ${d[2]}`:''}`);
   return`<li><div><b>${x.nm}</b><small>${x.fl}${k=='d'?'':' · 계약일 '+d[2]}${d[13]=='직거래'?' · 직거래':''}</small>${d[15]?`<small>${esc(d[15])}</small>`:''}</div><div class="amt${k=='c'?' dead':''}"><b>${f(d[6])}억</b>${k!='c'&&x.v!=null?`<small class="${cls(x.v)}">${x.v>0?'▲':x.v<0?'▼':''}${f(Math.abs(x.v))||0}${x.p.high?' 신고가':''}</small>`:''}</div></li>`};
  const prow=p=>{txt.push(`- ${ZN[p[0]]} ${p[1]} ${permitLabel(p)}`);return`<li><div><b>${ZN[p[0]]} ${p[1]}</b><small>${esc(p[6]||'')}</small></div><div class="amt"><small class="${p[4]=='no'?'up':''}">${permitLabel(p)}</small></div></li>`};
- const yrow=p=>{const x=pledgeGap(p),w=`${p[4]?p[4]+'동 ':''}${p[5]?p[5]+'층':''}`;txt.push(`- ${ZN[p[0]]} ${p[1]} ${p[3]}평 ${w} 약정 ${f(p[6])}억`);return`<li><div><b>${ZN[p[0]]} ${p[1]} ${p[3]}평</b><small>${w} · ${esc(p[7])}</small>${p[13]?`<small>${esc(p[13])}</small>`:''}</div><div class="amt"><b>${f(p[6])}억</b>${x.g==null?'':`<small class="${cls(x.g)}">시세 대비 ${pc(x.g)}</small>`}</div></li>`};
+ const yrow=p=>{const q=p[6]!=null?pledgeBase(p):null,v=q?q.v:null,nm=`${ZN[p[0]]} ${p[1]} ${p[3]||'-'}평`,fl=[p[4]?p[4]+'동':'',p[5]?p[5]+'층':''].filter(Boolean).join(' '),st=p[7]&&p[7]!='약정중'?' · '+p[7]:'',memo=/\d+\s*호/.test(p[13]||'')?'':p[13]; // 호수는 표시하지 않는다
+  txt.push(`- ${nm} ${fl?fl+' ':''}${f(p[6])}억${q?` (최근 ${q.t} 대비 ${v>0?'+':v<0?'−':''}${f(Math.abs(v))}억)`:''} · 약정일 ${p[2]}${st}`);
+  return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f(p[6])}억</b>${v!=null?`<small class="${cls(v)}">${v>0?'▲':v<0?'▼':''}${f(Math.abs(v))}</small><small>${q.t} 대비</small>`:''}</div></li>`};
  const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${t} ${e[k].length}건</h3><ul class="dl">${e[k].map(r=>fn(r,k)).join('')}</ul>`};
- const h=blk('o','새로 공개된 실거래',row)+blk('d','이날 계약한 거래',row)+blk('p','토지거래허가',prow)+blk('c','해제 신고',row)+blk('y','매매약정',yrow);
- $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h||'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?'<button type="button" id="cp" class="main">브리핑 글 복사</button><p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
+ const h=blk('o','새로 공개된 실거래',row)+blk('d','이날 계약한 거래',row)+blk('p','토지거래허가',prow)+blk('c','해제 신고',row)+blk('y','매매약정',yrow)+(e.y.length?(txt.push('※ '+PNOTE),`<p class="note">※ ${PNOTE}</p>`):'');
+ $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h||'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?'<button type="button" id="cp" class="main">브리핑 글 복사</button><p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 비교 대상에서 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
  if(h)$('#cp').onclick=ev=>copyText(`[압구정 재건축 데일리브리핑] ${BR.d.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
 function copyText(t,b){const ok=()=>{const o=b.textContent;b.textContent='복사했습니다';setTimeout(()=>b.textContent=o,1500)},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();ok()};
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,alt):alt()}
@@ -124,7 +133,7 @@ function insight(){
 function pledgeChart(yl,ya){const a=yl.slice().sort((x,y)=>x.g-y.g),lo=Math.min(-.05,...a.map(o=>o.g))*1.12,hi=Math.max(.05,...a.map(o=>o.g))*1.12,X=v=>(v-lo)/(hi-lo)*100;
  return`<div class="tiles"><div class="tile">약정 건수<b>${a.length}건</b><small>해지·취소 제외</small></div><div class="tile">환산 시세 대비 평균<b class="${cls(ya)}">${pc(ya)}</b><small>가장 낮은 약정 ${pc(a[0].g)}</small></div><div class="tile">약정 공시가배수 평균<b>${f(IN.mean(a.map(o=>o.p[9]).filter(Boolean)))}배</b><small>매매가 ÷ 공시가</small></div></div>
  <div class="pg">${a.map(o=>`<div><span><b>${o.p[1]} ${o.p[3]}평</b> <small>${o.p[4]?o.p[4]+'동 ':''}${o.p[5]?o.p[5]+'층':''} · ${o.p[2].slice(5).replace('-','/')}</small></span><div class="pb"><i class="ax" style="left:${X(0)}%"></i><i class="bd" style="left:${Math.min(X(o.g),X(0))}%;width:${Math.abs(X(o.g)-X(0))}%;background:${o.g<0?'var(--neg)':'var(--pos)'}"></i></div><span class="r"><b>${f(o.p[6])}억</b> <small>시세 ${f(o.e,1)} · <span class="${cls(o.g)}">${pc(o.g)}</span></small></span></div>`).join('')}</div>
- <p class="note">점선이 같은 단지·평형의 오늘 환산 시세이고, 막대가 왼쪽으로 길수록 시세보다 싸게 약정한 것입니다. 약정은 허가 전 단계라 해지될 수 있고, 세입자 승계나 잔금 조건, 급한 사정 때문에 낮아졌을 수도 있습니다. 직접 등록한 약정만 모은 것이라 시장 전체를 대표하지는 않습니다.</p>`}
+ <p class="note">점선이 같은 단지·평형의 오늘 환산 시세이고, 막대가 왼쪽으로 길수록 시세보다 싸게 약정한 것입니다. <b>${PNOTE}</b> 해지될 수도 있고, 세입자 승계나 잔금 조건, 급한 사정 때문에 낮아졌을 수도 있습니다. 직접 등록한 약정만 모은 것이라 시장 전체를 대표하지는 않습니다.</p>`}
 function matrix(M){
  const B=[[0,30,'30평 미만'],[30,40,'30평대'],[40,50,'40평대'],[50,60,'50평대'],[60,70,'60평대'],[70,999,'70평 이상']],a=D.asof,h1=IN.shift(a,-182),h2=IN.shift(a,-365),k=IV.met;
  const cell=(z,b)=>{const o=M.rec.filter(r=>r.z==z&&r.d[3]>=b[0]&&r.d[3]<b[1]),n6=o.filter(r=>r.d[2]>h1),p6=o.filter(r=>r.d[2]>h2&&r.d[2]<=h1),y=o.filter(r=>r.d[2]>h2);
