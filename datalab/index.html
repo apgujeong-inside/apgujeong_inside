@@ -86,7 +86,7 @@ iframe.em{height:900px;background:#fff;border-radius:0;overflow:hidden;color-sch
 <header><div class="wrap hero"><div><div class="brand"><i></i>압구정 인사이드</div><h1>압구정 재건축 시장을 매일 데이타로 기록합니다</h1><p>압구정인사이드 · 1~6구역 실거래 · 토지거래허가 · 분담금 · 투자금액</p><div class="meta"><span id="asof"></span><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div><a class="plate" href="tel:01021320815"><span>압구정인사이드 공인중개사사무소</span><b>상담 010-2132-0815</b></a></div></header><nav><div class="wrap" id="nav"></div></nav><main id="m">데이터를 불러오는 중…</main>
 <aside class="disc" id="disc"></aside>
 <footer>압구정 인사이드 공인중개사 사무소<br>대표 오정훈<br>📱 010 2132 0815</footer>
-<script src="insight.js?v=22"></script><script src="views.js?v=33"></script>
+<script src="insight.js?v=22"></script><script src="views.js?v=34"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -135,7 +135,7 @@ function zone(z){
    const draw=()=>{fill('#fpy',all.map(d=>d[3]),'평');const P=sel['#fpy'],a=all.filter(d=>!P.size||P.has(String(d[3])));
     fill('#fdg',a.map(d=>d[4]).filter(x=>x!='-'),'동');const G=sel['#fdg'],g=a.filter(d=>!G.size||G.has(String(d[4])));
     fill('#fln',g.map(d=>d[9]).filter(Boolean),'평',lp);const N=sel['#fln'],r=g.filter(d=>!N.size||N.has(String(d[9])));
-    $('#list').innerHTML=`<p class="note">${r.length.toLocaleString()}건 · 제목을 누르면 정렬됩니다. 금액 단위는 억, 대지지분은 평입니다. 공시가배수는 2025년 이후 계약만 표시합니다. 등락은 같은 단지·평형의 직전 거래와 비교하며, 해제 후 재신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다.</p>`+table(['계약일','단지명','평','전용<br>(㎡)','동','층','매매가<br>(억)','등락','대지<br>지분','지분<br>평당가','공시가<br>(26.1.1)','공시가<br>배수','유형','비고'],r.map(d=>{const x=d[8]==2;return tr([d[2],d[1],d[3],f(d[11]),d[4],d[5],d[6]==null?'-':d[6].toFixed(2),diff(d),d[9]?((M[d[9]]||d[9]*3.305785)/3.305785).toFixed(3):'-',f(d[10]),f(d[7]),d[7]&&d[2]>='2025'?f(d[6]/d[7]):'-',x?`<span class="tip" tabindex="0" title="해제일 ${d[14]||'미상'}" data-d="${d[14]||''}">해제</span>`:(d[13]||'-').replace('중개거래','중개'),esc(d[15])],x?'cancel':'').replace(/<td>(?=[^<]*<\/td><\/tr>)/,'<td class="memo">')}))+'<div id="ch"></div>';dealChart(r,['#fpy','#fdg','#fln'].map(i=>$(i+' summary').textContent).filter(t=>!t.endsWith('전체')).map(t=>t.replace(/^(평형|동|대지지분) /,'')).join(' · ')||z+'구역 전체')};
+    $('#list').innerHTML=`<p class="note">${r.length.toLocaleString()}건 · 제목을 누르면 정렬됩니다. 금액 단위는 억, 대지지분은 평입니다. 공시가배수는 2025년 이후 계약만 표시합니다. 등락은 같은 단지·평형의 직전 거래와 비교하며, 해제 후 재신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다.</p>`+table(['계약일','단지명','평','전용<br>(㎡)','동','층','매매가<br>(억)','등락','대지<br>지분','지분<br>평당가','공시가<br>(26.1.1)','공시가<br>배수','유형','비고'],r.map(d=>{const x=d[8]==2;return tr([d[2],d[1],d[3],f(d[11]),d[4],d[5],d[6]==null?'-':d[6].toFixed(2),diff(d),d[9]?((M[d[9]]||d[9]*3.305785)/3.305785).toFixed(3):'-',f(d[10]),f(d[7]),d[7]&&d[2]>='2025'?f(d[6]/d[7]):'-',x?`<span class="tip" tabindex="0" title="해제일 ${d[14]||'미상'}" data-d="${d[14]||''}">해제</span>`:(d[13]||'-').replace('중개거래','중개'),esc(d[15])],x?'cancel':'').replace(/<td>(?=[^<]*<\/td><\/tr>)/,'<td class="memo">')}))+'<div id="ch"></div>';dealChart(r,['#fpy','#fdg','#fln'].map(i=>$(i+' summary').textContent).filter(t=>!t.endsWith('전체')).map(t=>t.replace(/^(평형|동|대지지분) /,'')).join(' · ')||z+'구역 전체',D.pledges.filter(p=>p[0]==z&&p[6]&&p[3]&&!/해지|취소/.test(p[7])&&(!P.size||P.has(String(p[3])))&&(!G.size||G.has(String(p[4])))&&(!N.size||N.has(String(p[10])))))};
    ['#fpy','#fdg','#fln'].forEach(id=>$(id).onchange=e=>{const t=e.target;t.checked?sel[id].add(t.value):sel[id].delete(t.value);draw()});draw()}
   else if(k=='p'){const all=D.permits.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2])),bok=r=>String(r[5]).includes('복지편익');
    const show=only=>{const a=all.filter(r=>!only||bok(r)||r[4]=='no');$('#ptb').innerHTML=table(['일자','단지','처분','이용목적','주소'],a.map(r=>tr([r[2],r[1],r[4]=='no'?'<b style="color:#C2552E">불허가</b>':r[4]=='cancel'?'취소':'',bok(r)?'복지편익시설':'',r[6]||''])))};
@@ -200,6 +200,10 @@ const tabs=[['b','데일리브리핑'],...Z.map(z=>[z,z+'구역']),['i','가격 
 function go(k){tab=k;$('#nav').innerHTML=tabs.map(([k,t])=>`<button data-t="${k}" class="${k==tab?'on':''}">${t}</button>`).join('');
  if(Z.includes(k))zone(k);else if(k=='b')briefing();else if(k=='i')insight();else if(k=='c')compare();else legacyTab(k)}
 const tipShow=e=>{const t=e.target.closest&&e.target.closest('.dot');if(t)$('#tip').textContent=t.dataset.t};
+// 검색조건 목록 : 바깥을 누르거나 다른 조건을 열거나 Esc 를 누르면 닫는다
+const closeFlt=keep=>document.querySelectorAll('#flt details[open]').forEach(d=>{if(d!==keep)d.open=false});
+document.addEventListener('pointerdown',e=>closeFlt(e.target.closest&&e.target.closest('#flt details')));
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeFlt()});
 document.addEventListener('mouseover',tipShow);document.addEventListener('focusin',tipShow);
 document.addEventListener('click',e=>{tipShow(e);const h=e.target.closest&&e.target.closest('th');if(!h)return;
  const tb=h.closest('table'),i=h.cellIndex,o=h.dataset.o=='1'?-1:1;[...h.parentNode.children].forEach(x=>delete x.dataset.o);h.dataset.o=o;

@@ -95,17 +95,17 @@ let CHP='m',CHY='';
 // 매매약정 화면 : 약정이 있는 단지·평형의 실거래가(실선)와 약정(점선)
 function pledgeDeals(z,a){const P=a.filter(p=>p[6]&&p[3]&&!/해지|취소/.test(p[7]));if(!P.length){$('#ch').innerHTML='';return}
  const pys=[...new Set(P.map(p=>p[3]))].sort((x,y)=>x-y);if(!pys.includes(+CHY))CHY='';const ps=P.filter(p=>CHY===''||p[3]==CHY),ks=new Set(ps.map(IN.key));
- dealChart(D.deals.filter(d=>d[0]==z&&ks.has(IN.key(d))&&!reReport(d)),(CHY===''?z+'구역 약정 평형':[...new Set(ps.map(p=>p[1]))].join('·')+' '+CHY+'평'),ps);
+ dealChart(D.deals.filter(d=>d[0]==z&&ks.has(IN.key(d))),(CHY===''?z+'구역 약정 평형':[...new Set(ps.map(p=>p[1]))].join('·')+' '+CHY+'평'),ps,true);
  $('#ch').insertAdjacentHTML('afterbegin',`<div class="seg sm" id="chy" style="margin-top:24px">${['',...pys].map(y=>`<button type="button" data-y="${y}" class="${String(y)===String(CHY)?'on':''}">${y===''?'전체':y+'평'}</button>`).join('')}</div>`);
  $('#chy').onclick=e=>{const y=e.target.dataset.y;if(y!=null){CHY=y===''?'':+y;pledgeDeals(z,a)}}}
-function dealChart(rows,label,pl=[]){
+function dealChart(rows,label,pl=[],only=false){
  const q=rows.filter(d=>d[8]!=2&&d[6]&&d[3]),box=$('#ch');if(!q.length&&!pl.length){box.innerHTML='<p class="note">검색 결과에 그래프로 그릴 정상 거래가 없습니다.</p>';return}
  const draw=()=>{const M=CHP=='m',end=D.asof.slice(0,7),d0=q.concat(pl).reduce((a,d)=>d[2]<a?d[2]:a,'9').slice(0,7),ks=[];
   if(M){let m=IN.addM(end,-35);if(d0>m)m=d0;if(m>IN.addM(end,-11))m=IN.addM(end,-11);for(;m<=end;m=IN.addM(m,1))ks.push(m)}else for(let y=+d0.slice(0,4);y<=+end.slice(0,4);y++)ks.push(String(y));
   const kf=d=>M?d[2].slice(0,7):d[2].slice(0,4),G={};q.forEach(d=>(G[kf(d)]=G[kf(d)]||[]).push(d));
   const inR=q.filter(d=>kf(d)>=ks[0]),n={};inR.forEach(d=>n[d[3]]=(n[d[3]]||0)+1);pl.forEach(d=>n[d[3]]=(n[d[3]]||0)+1e4); // 약정이 있는 평형을 먼저 그린다
   const pys=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,5).sort((a,b)=>a-b),more=Object.keys(n).length-pys.length,col=['#C2552E','#3C79B5','#B98900','#7A4EA3','#1E9E7E'];
-  const L=pys.map(p=>ks.map(k=>{const s=(G[k]||[]).filter(d=>d[3]==p);return s.length?{v:IN.mean(s.map(d=>d[6])),n:s.length}:null})),PL=pys.map(p=>ks.map(k=>{const s=pl.filter(d=>d[3]==p&&kf(d)==k);return s.length?{v:IN.mean(s.map(d=>d[6])),n:s.length}:null})),vs=L.concat(PL).flat().filter(Boolean).map(o=>o.v);
+  const L=pys.map(p=>ks.map(k=>{const s=(G[k]||[]).filter(d=>d[3]==p&&!reReport(d));return s.length?{v:IN.mean(s.map(d=>d[6])),n:s.length}:null})),PL=pys.map(p=>ks.map(k=>{const s=pl.filter(d=>d[3]==p&&kf(d)==k);return s.length?{v:IN.mean(s.map(d=>d[6])),n:s.length}:null})),vs=L.concat(PL).flat().filter(Boolean).map(o=>o.v);
   const cnt=ks.map(k=>(G[k]||[]).length),pk=M?IN.addM(ks[0],-1):String(+ks[0]-1),pv=ks.map((k,i)=>i?cnt[i-1]:(G[pk]||[]).length),W=innerWidth<700?620:1080,ll=48,rr=pl.length?136:72,w=(W-ll-rr)/ks.length,x=i=>ll+w*(i+.5);
   let s='',H=vs.length?250:0;
   if(vs.length){let a=Math.min(...vs),b=Math.max(...vs);if(b-a<4){a-=2;b+=2}const tk=nice(a,b),lo=tk[0],hi=tk[tk.length-1],y=v=>14+218*(1-(v-lo)/(hi-lo));
@@ -120,7 +120,7 @@ function dealChart(rows,label,pl=[]){
   const pn=M?'전월':'전년';
   box.innerHTML=`<div class="chd"><h3>${esc(label)} · ${M?'월별':'연도별'} ${pl.length?'실거래가와 매매약정':'평균 매매가와 거래량'}</h3><div class="seg sm" id="chp"><button type="button" data-p="m" class="${M?'on':''}">월별 (최근 3년)</button><button type="button" data-p="y" class="${M?'':'on'}">연도별 (전체)</button></div></div>
   ${pl.length?'<p class="lg"><span><svg class="k" viewBox="0 0 34 10"><path d="M0 5h34"/></svg> 실선 · 실거래가 평균</span><span><svg class="k" viewBox="0 0 34 10"><path d="M0 5h34" stroke-dasharray="5 4"/></svg> 점선 ◇ · 매매약정 평균</span></p>':''}${legend([['거래량이 '+pn+'보다 많음','var(--vup)','sq'],[pn+'보다 적음','var(--vdn)','sq'],[pn+'과 같음','var(--c0)','sq']])}<div class="cw t"><svg viewBox="0 0 ${W} ${by+28}" role="img">${s}</svg></div>
-  <p class="note">${pl.length?'약정이 등록된 단지·평형의 실거래가만 모아 그렸습니다. 점선은 마지막 실거래가에서 약정 금액으로 이어지고, 약정이 쌓이면 약정끼리 이어집니다. 해제 거래와 해제 후 재신고 거래는 뺐고, 막대는 실거래 건수입니다.':'위에서 고른 평형·동·대지지분의 거래로 그립니다. 해제 거래는 뺐습니다.'}${more>0?` 평형이 많아 거래가 많은 5개 평형만 선으로 그렸고, 막대는 검색 결과 전체입니다.`:''}${vs.length?'':' 최근 3년에는 거래가 없습니다. 연도별을 눌러 보세요.'}${M?' 최근 두 달은 신고가 덜 끝나 거래량이 적게 보일 수 있습니다.':` ${end.slice(0,4)}년은 아직 끝나지 않은 해입니다.`}</p>`;
+  <p class="note">${only?'약정이 등록된 단지·평형의 거래만 모아 그렸습니다.':'위에서 고른 평형·동·대지지분의 거래로 그립니다.'}${pl.length?' 점선은 마지막 실거래가에서 매매약정 금액으로 이어지고, 약정이 쌓이면 약정끼리 이어집니다. '+PNOTE:''} 해제 거래는 뺐고, 해제 후 재신고된 거래는 새 가격이 아니어서 평균 매매가 선에서는 빼고 거래량에만 넣었습니다.${more>0?` 평형이 많아 ${pl.length?'약정이 있는 평형과 ':''}거래가 많은 평형을 합쳐 5개만 선으로 그렸고, 막대는 검색 결과 전체입니다.`:''}${vs.length?'':' 최근 3년에는 거래가 없습니다. 연도별을 눌러 보세요.'}${M?' 최근 두 달은 신고가 덜 끝나 거래량이 적게 보일 수 있습니다.':` ${end.slice(0,4)}년은 아직 끝나지 않은 해입니다.`}</p>`;
   bindTips(box);$('#chp').onclick=e=>{const p=e.target.dataset.p;if(p){CHP=p;const c=$('#chy');draw();if(c)box.prepend(c)}}};draw()}
 
 /* ───────── 가격 인사이트 ───────── */
