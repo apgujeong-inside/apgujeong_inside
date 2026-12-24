@@ -19,9 +19,9 @@ function pledgeBase(p){const q=prevDeal(p).b;let b=null;D.pledges.forEach(o=>{if
 /* ───────── 데일리브리핑 (달력) ───────── */
 let BR={z:'all',m:null,d:null};
 const OPEN0='2026-12'; // 공개일 기록을 시작한 달
-const KIND={o:['매매','k-o'],p:['토지허가','k-p'],c:['매매해제','k-c'],y:['매매약정','k-y']};
+const KIND={o:['신규공개','k-o'],p:['토지허가','k-p'],c:['매매해제','k-c'],y:['매매약정','k-y']};
 function events(z){const E={},add=(dt,k,r)=>{if(!/^\d{4}-\d\d-\d\d/.test(dt||''))return;const o=E[dt]=E[dt]||{o:[],p:[],c:[],y:[]};o[k].push(r)},ok=r=>z=='all'||r[0]==z;
- D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else{const op=/^\d{4}-/.test(d[12]||'');if(!op||d[2]<OPEN0)add(d[2],'o',d);if(op)add(d[12],'o',d)}}); // 매매: 공개일 기준, 공개일이 없거나 2026.12 이전 계약은 계약일에도 표시
+ D.deals.filter(ok).forEach(d=>{if(d[8]==2)add(d[14],'c',d);else{const op=/^\d{4}-/.test(d[12]||'');if(!op||d[2]<OPEN0)add(d[2],'o',d);if(op)add(d[12],'o',d)}}); // 신규공개: 공개일 기준, 공개일이 없거나 2026.12 이전 계약은 계약일에도 표시
  D.permits.filter(ok).forEach(p=>add(p[2],'p',p));D.pledges.filter(ok).forEach(p=>add(p[2],'y',p));return E}
 // 원계약이 해제되고 다시 신고된 거래는 새 가격이 아니므로 비교 대상에서 뺀다
 const reReport=o=>/해제 후.*재신고/.test(o[15]||'');
@@ -30,7 +30,7 @@ const permitLabel=p=>p[4]=='no'?'불허가':p[4]=='cancel'?'취소':String(p[5])
 function briefing(){
  if(!BR.m){BR.d=D.asof;BR.m=D.asof.slice(0,7)}
  const E=events(BR.z),y=+BR.m.slice(0,4),m=+BR.m.slice(5),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),last=new Date(Date.UTC(y,m,0)).getUTCDate(),sum=(ym,k)=>Object.keys(E).filter(d=>d.startsWith(ym)).reduce((s,d)=>s+E[d][k].length,0),pm=IN.addM(BR.m,-1);
- const K=k=>`<div><small>${m}월 ${KIND[k][0]}</small><b>${sum(BR.m,k)}건</b><span>${k=='o'&&BR.m==OPEN0?'국토부 공개일 기준':k=='y'&&pm<OPEN0?'2026.12부터 기록':'전월 전체 '+sum(pm,k)+'건'}</span></div>`;
+ const K=k=>`<div><small>${m}월 ${KIND[k][0]}</small><b>${sum(BR.m,k)}건</b><span>${k=='o'&&BR.m==OPEN0?'국토부 공개일 기준':k=='o'&&BR.m<OPEN0?'계약일 기준 · 전월 '+sum(pm,k)+'건':k=='y'&&pm<OPEN0?'2026.12부터 기록':'전월 전체 '+sum(pm,k)+'건'}</span></div>`;
  const cells=[];for(let i=0;i<first;i++)cells.push('<div class="day off"></div>');
  for(let d=1;d<=last;d++){const dt=`${BR.m}-${String(d).padStart(2,'0')}`,e=E[dt],w=(first+d-1)%7;
   const chips=e?Object.keys(KIND).filter(k=>e[k].length).map(k=>`<span class="ev ${KIND[k][1]}"><i>${KIND[k][0]}</i> ${e[k].length}</span>`).join(''):'';
@@ -41,7 +41,7 @@ function briefing(){
  <div class="brief"><section><h2><span class="calnav"><button type="button" data-n="-1" aria-label="이전 달">‹</button>${y}년 ${m}월<button type="button" data-n="1" aria-label="다음 달">›</button></span><small>날짜를 누르면 그날 내용이 나옵니다</small></h2>
  <div class="cal">${[...WD].map((w,i)=>`<div class="wd${i==0?' sun':i==6?' sat':''}">${w}</div>`).join('')}${cells.join('')}</div>
  ${ms.length?`<p class="note"><b>이달 재건축 일정</b><br>${ms.join('<br>')}</p>`:''}
- <p class="keys">${Object.values(KIND).map(k=>`<span class="ev ${k[1]}">${k[0]}</span>`).join('')}</p><p class="note">매매는 2026년 12월부터 국토부 자료에 새로 공개된 날, 그 이전 달은 계약일 기준으로 표시합니다. 계약일은 날짜를 누르면 나옵니다.</p></section>
+ <p class="keys">${Object.values(KIND).map(k=>`<span class="ev ${k[1]}">${k[0]}</span>`).join('')}</p><p class="note">신규공개는 2026년 12월부터 국토부 자료에 새로 공개된 날, 그 이전 달은 공개일 기록이 없어 계약일 기준으로 표시합니다. 계약일은 날짜를 누르면 나옵니다.</p></section>
  <section id="dayBox"></section></div>`;
  $('#bz').onclick=e=>{const z=e.target.dataset.z;if(z){BR.z=z;briefing()}};
  $('.calnav').onclick=e=>{const n=+e.target.dataset.n;if(n){BR.m=IN.addM(BR.m,n);const ds=Object.keys(E).filter(d=>d.startsWith(BR.m)).sort();BR.d=ds[ds.length-1]||BR.m+'-01';briefing()}};
@@ -56,8 +56,10 @@ function dayBox(E){
  const yrow=p=>{const q=p[6]!=null?pledgeBase(p):null,v=q?q.v:null,nm=`${ZN[p[0]]} ${p[1]} ${p[3]||'-'}평`,fl=[p[4]?p[4]+'동':'',p[5]?p[5]+'층':''].filter(Boolean).join(' '),st=p[7]&&p[7]!='약정중'?' · '+p[7]:'',memo=/\d+\s*호/.test(p[13]||'')?'':p[13]; // 호수는 표시하지 않는다
   txt.push(`- ${nm} ${fl?fl+' ':''}${f(p[6])}억${q?` (최근 ${q.t} 대비 ${v>0?'+':v<0?'−':''}${f(Math.abs(v))}억)`:''} · 약정일 ${p[2]}${st}`);
   return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f(p[6])}억</b>${v!=null?`<small class="${cls(v)}">${v>0?'▲':v<0?'▼':''}${f(Math.abs(v))}</small><small>${q.t} 대비</small>`:''}</div></li>`};
- const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${e[k].length}건</h3><ul class="dl">${e[k].map(r=>fn(r,k)).join('')}</ul>`};
- const h=blk('o','매매 실거래',row)+blk('p','토지허가',prow)+blk('c','매매해제',row)+blk('y','매매약정',yrow)+(e.y.length?(txt.push('※ '+PNOTE),`<p class="note">※ ${PNOTE}</p>`):'');
+ // 구역 순(1→6, 기타), 같은 구역은 최근 날짜 순, 같은 날은 단지·평형 순
+ const zo=r=>'123456'.includes(r[0])?+r[0]:9,srt=a=>[...a].sort((x,y)=>zo(x)-zo(y)||y[2].localeCompare(x[2])||String(x[1]).localeCompare(y[1],'ko',{numeric:true})||(+x[3]||0)-(+y[3]||0));
+ const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${e[k].length}건</h3><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>`};
+ const h=blk('o','신규공개',row)+blk('p','토지허가',prow)+blk('c','매매해제',row)+blk('y','매매약정',yrow)+(e.y.length?(txt.push('※ '+PNOTE),`<p class="note">※ ${PNOTE}</p>`):'');
  $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h||'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?'<button type="button" id="cp" class="main">브리핑 글 복사</button><p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
  if(h)$('#cp').onclick=ev=>copyText(`[압구정 재건축 데일리브리핑] ${BR.d.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
 function copyText(t,b){const ok=()=>{const o=b.textContent;b.textContent='복사했습니다';setTimeout(()=>b.textContent=o,1500)},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();ok()};
