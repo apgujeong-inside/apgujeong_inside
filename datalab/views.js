@@ -1,5 +1,14 @@
 /* 압구정 인사이드 데이타랩 · 데일리브리핑 / 가격 인사이트 / 세금·지위승계 화면 */
 const ZN={1:'1구역',2:'2구역',3:'3구역',4:'4구역',5:'5구역',6:'6구역',기:'기타'},WD='일월화수목금토';
+// 관리자용 : 주소 뒤에 ?admin 을 한 번 붙여 열면 이 기기에 기억하고, ?admin=off 로 끈다 (화면만 나누는 것이며 보안 기능은 아님)
+const ADMIN=(()=>{const q=new URLSearchParams(location.search);try{if(q.has('admin'))q.get('admin')=='off'?localStorage.removeItem('admin'):localStorage.setItem('admin','1');return localStorage.getItem('admin')=='1'}catch(e){return q.has('admin')&&q.get('admin')!='off'}})();
+const DISC=`<h2>유의사항 및 면책 고지</h2><ul>
+<li><b>계산 결과의 성격</b> 이 사이트의 분담금, 총 투자금액, 세금 계산은 현행 세법과 2026년 12월 2일 국회를 통과한 개정 세법, 조합 공개 자료 등을 바탕으로 한 참고용 추정치입니다. 세액이나 분담금을 확정하는 자료가 아니며 법적 효력이 없습니다.</li>
+<li><b>실제와 달라질 수 있는 부분</b> 세액은 취득·양도 시기, 세대 구성, 비과세·감면 요건에 따라, 분담금은 감정평가, 관리처분계획, 공사비 변동에 따라 달라집니다. 2027년 이후 세금은 시행령과 세부 요건이 정해지면서 바뀔 수 있습니다. 세대수와 층수는 인허가 과정에서 변경될 수 있습니다.</li>
+<li><b>거래 자료</b> 실거래가와 토지거래허가는 공공기관이 공개한 신고 자료를 정리한 것으로 신고 지연, 정정, 해제로 바뀔 수 있습니다. 매매약정은 정식 계약 전 단계이므로 실제 계약 내용과 다를 수 있습니다.</li>
+<li><b>오류 가능성</b> 자료를 모으고 계산하는 과정에서 사람이나 시스템(인공지능 포함)의 오류나 누락이 있을 수 있으며, 결과의 정확성·완전성·최신성을 보증하지 않습니다.</li>
+<li><b>전문가 확인</b> 매수·매도 등 중요한 결정을 하시기 전에는 세무사 등 전문가와 상담하시고 국세청 홈택스, 해당 조합, 관할 구청에서 반드시 확인하시기 바랍니다.</li>
+<li><b>책임 범위</b> 압구정 인사이드 공인중개사사무소는 고의 또는 중대한 과실이 있는 경우를 제외하고, 이 사이트의 자료와 계산 결과를 이용하거나 이를 근거로 판단하여 생긴 손해에 대해 책임을 지지 않습니다. 다만 중개계약에 따른 확인·설명 의무 등 법령에서 정한 책임은 이 고지로 제한되지 않습니다.</li></ul>`;
 const FOOT='압구정 인사이드 공인중개사 사무소\n대표 오정훈\n📱 010 2132 0815';
 const pc=(x,p=1)=>x==null||!isFinite(x)?'-':(x>0?'+':x<0?'−':'')+Math.abs(x*100).toFixed(p)+'%';
 const cls=x=>x>0?'up':x<0?'down':'';
@@ -45,7 +54,7 @@ function briefing(){
  <section id="dayBox"></section></div>`;
  $('#bz').onclick=e=>{const z=e.target.dataset.z;if(z){BR.z=z;briefing()}};
  $('.calnav').onclick=e=>{const n=+e.target.dataset.n;if(n){BR.m=IN.addM(BR.m,n);const ds=Object.keys(E).filter(d=>d.startsWith(BR.m)).sort();BR.d=ds[ds.length-1]||BR.m+'-01';briefing()}};
- $('.cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;BR.d=b.dataset.d;document.querySelectorAll('.day.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');dayBox(E);if(innerWidth<900)$('#dayBox').scrollIntoView({behavior:'smooth',block:'start'})};
+ $('.cal').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;BR.d=b.dataset.d;document.querySelectorAll('.day.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');dayBox(E);if($('#dayBox').getBoundingClientRect().top>innerHeight-260)$('#dayBox').scrollIntoView({behavior:'smooth',block:'start'})};
  dayBox(E)}
 function dayBox(E){
  const e=E[BR.d]||{o:[],p:[],c:[],y:[]},dt=new Date(BR.d+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
@@ -58,10 +67,10 @@ function dayBox(E){
   return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f(p[6])}억</b>${v!=null?`<small class="${cls(v)}">${v>0?'▲':v<0?'▼':''}${f(Math.abs(v))}</small><small>${q.t} 대비</small>`:''}</div></li>`};
  // 구역 순(1→6, 기타), 같은 구역은 최근 날짜 순, 같은 날은 단지·평형 순
  const zo=r=>'123456'.includes(r[0])?+r[0]:9,srt=a=>[...a].sort((x,y)=>zo(x)-zo(y)||y[2].localeCompare(x[2])||String(x[1]).localeCompare(y[1],'ko',{numeric:true})||(+x[3]||0)-(+y[3]||0));
- const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${e[k].length}건</h3><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>`};
- const h=blk('o','신규공개',row)+blk('p','토지허가',prow)+blk('c','매매해제',row)+blk('y','매매약정',yrow)+(e.y.length?(txt.push('※ '+PNOTE),`<p class="note">※ ${PNOTE}</p>`):'');
- $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h||'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?'<button type="button" id="cp" class="main">브리핑 글 복사</button><p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
- if(h)$('#cp').onclick=ev=>copyText(`[압구정 재건축 데일리브리핑] ${BR.d.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
+ const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<div><h3><span class="ev ${KIND[k][1]}">${KIND[k][0]}</span> ${e[k].length}건</h3><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>${k=='y'?`<p class="note">※ ${PNOTE}</p>`:''}</div>`};
+ const h=blk('o','신규공개',row)+blk('p','토지허가',prow)+blk('c','매매해제',row)+blk('y','매매약정',yrow)+(e.y.length&&txt.push('※ '+PNOTE)?'':'');
+ $('#dayBox').innerHTML=`<h2>${title} 브리핑</h2>${h?`<div class="cats">${h}</div>`:'<p class="note">이날은 기록된 내용이 없습니다.</p>'}${h?(ADMIN?'<button type="button" id="cp" class="main">브리핑 글 복사</button>':'')+'<p class="note">금액 아래 숫자는 같은 단지·평형의 직전 거래와 비교한 차이(억)입니다. 약정은 그 전의 약정과 실거래 중 더 최근 것과 비교합니다. 해제 후 다시 신고된 거래는 등락을 표시하지 않고 비교 대상에서도 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>':''}`;
+ if(h&&ADMIN)$('#cp').onclick=ev=>copyText(`[압구정 재건축 데일리브리핑] ${BR.d.slice(0,4)}년 ${title}${BR.z=='all'?'':' · '+BR.z+'구역'}\n${txt.join('\n')}\n\n${FOOT}`,ev.target)}
 function copyText(t,b){const ok=()=>{const o=b.textContent;b.textContent='복사했습니다';setTimeout(()=>b.textContent=o,1500)},alt=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove();ok()};
  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,alt):alt()}
 
@@ -80,6 +89,31 @@ function lineChart(labels,series,{fmt=v=>v.toFixed(0),every=3,tip}){const W=inne
  return`<div class="cw t"><svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg></div>`}
 const legend=a=>`<p class="lg">${a.map(([n,c,k])=>`<span><i class="${k||'ln'}" style="background:${c}"></i>${n}</span>`).join('')}</p>`;
 const tv=(h,r)=>`<details class="help"><summary>표로 보기</summary><div>${table(h,r)}</div></details>`;
+
+/* ───────── 검색 결과 그래프 : 위는 평균 매매가, 아래는 거래량 ───────── */
+let CHP='m';
+function dealChart(rows,label){
+ const q=rows.filter(d=>d[8]!=2&&d[6]&&d[3]),box=$('#ch');if(!q.length){box.innerHTML='<p class="note">검색 결과에 그래프로 그릴 정상 거래가 없습니다.</p>';return}
+ const draw=()=>{const M=CHP=='m',end=D.asof.slice(0,7),d0=q.reduce((a,d)=>d[2]<a?d[2]:a,'9').slice(0,7),ks=[];
+  if(M){let m=IN.addM(end,-35);if(d0>m)m=d0;if(m>IN.addM(end,-11))m=IN.addM(end,-11);for(;m<=end;m=IN.addM(m,1))ks.push(m)}else for(let y=+d0.slice(0,4);y<=+end.slice(0,4);y++)ks.push(String(y));
+  const kf=d=>M?d[2].slice(0,7):d[2].slice(0,4),G={};q.forEach(d=>(G[kf(d)]=G[kf(d)]||[]).push(d));
+  const inR=q.filter(d=>kf(d)>=ks[0]),n={};inR.forEach(d=>n[d[3]]=(n[d[3]]||0)+1);
+  const pys=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,5).sort((a,b)=>a-b),more=Object.keys(n).length-pys.length,col=['#C2552E','#3C79B5','#B98900','#7A4EA3','#1E9E7E'];
+  const L=pys.map(p=>ks.map(k=>{const s=(G[k]||[]).filter(d=>d[3]==p);return s.length?{v:IN.mean(s.map(d=>d[6])),n:s.length}:null})),vs=L.flat().filter(Boolean).map(o=>o.v);
+  const cnt=ks.map(k=>(G[k]||[]).length),pk=M?IN.addM(ks[0],-1):String(+ks[0]-1),pv=ks.map((k,i)=>i?cnt[i-1]:(G[pk]||[]).length),W=innerWidth<700?620:1080,ll=48,rr=72,w=(W-ll-rr)/ks.length,x=i=>ll+w*(i+.5);
+  let s='',H=vs.length?250:0;
+  if(vs.length){let a=Math.min(...vs),b=Math.max(...vs);if(b-a<4){a-=2;b+=2}const tk=nice(a,b),lo=tk[0],hi=tk[tk.length-1],y=v=>14+218*(1-(v-lo)/(hi-lo));
+   s+=tk.map(v=>`<line x1="${ll}" x2="${W-rr}" y1="${y(v)}" y2="${y(v)}" class="grid"/>`+T(ll-8,y(v)+4,v+'억','end')).join('');const ends=[];
+   L.forEach((l,k)=>{const p=l.map((o,i)=>o&&[x(i),y(o.v)]).filter(Boolean);if(!p.length)return;s+=`<polyline fill="none" stroke="${col[k]}" stroke-width="2" stroke-linejoin="round" points="${p.map(t=>t.map(u=>u.toFixed(1)).join(',')).join(' ')}"/>`+p.map(t=>`<circle cx="${t[0]}" cy="${t[1]}" r="4" fill="${col[k]}" stroke="var(--card)" stroke-width="1.5"/>`).join('');ends.push({y:p[p.length-1][1],t:pys[k]+'평',c:col[k]})});
+   ends.sort((a,b)=>a.y-b.y).forEach((e,i)=>{e.ty=i&&e.y-ends[i-1].ty<15?ends[i-1].ty+15:e.y;s+=`<circle cx="${W-rr+12}" cy="${e.ty}" r="4" fill="${e.c}"/>`+T(W-rr+21,e.ty+4,e.t,'start','lab')})}
+  const mc=Math.max(1,...cnt),by=H+96,bw=Math.min(26,w*.66);s+=`<line x1="${ll}" x2="${W-rr}" y1="${by}" y2="${by}" class="grid"/>`+T(ll-8,H+20,'거래량','end');
+  const step=Math.ceil(ks.length/(W<700?9:18));cnt.forEach((c,i)=>{const h=c/mc*66;if(c)s+=`<rect x="${x(i)-bw/2}" y="${by-h}" width="${bw}" height="${h}" rx="3" fill="${c>pv[i]?'var(--vup)':c<pv[i]?'var(--vdn)':'var(--c0)'}"/>`+T(x(i),by-h-5,c);if((ks.length-1-i)%step==0)s+=T(x(i),by+18,M?ks[i].slice(2).replace('-','.'):ks[i].slice(2)+'년')});
+  ks.forEach((k,i)=>{const t=[`${M?k.replace('-','년 ')+'월':k+'년'} 거래 ${cnt[i]}건 (${M?'전월':'전년'} ${pv[i]}건)`,...pys.map((p,j)=>L[j][i]&&`${p}평 평균 ${f(L[j][i].v)}억 · ${L[j][i].n}건`).filter(Boolean)].join('\n');s+=`<rect class="hit" x="${x(i)-w/2}" y="0" width="${w}" height="${by}" data-tip="${t}"/>`});
+  const pn=M?'전월':'전년';
+  box.innerHTML=`<div class="chd"><h3>${esc(label)} · ${M?'월별':'연도별'} 평균 매매가와 거래량</h3><div class="seg sm" id="chp"><button type="button" data-p="m" class="${M?'on':''}">월별 (최근 3년)</button><button type="button" data-p="y" class="${M?'':'on'}">연도별 (전체)</button></div></div>
+  ${legend([['거래량이 '+pn+'보다 많음','var(--vup)','sq'],[pn+'보다 적음','var(--vdn)','sq'],[pn+'과 같음','var(--c0)','sq']])}<div class="cw t"><svg viewBox="0 0 ${W} ${by+28}" role="img">${s}</svg></div>
+  <p class="note">위에서 고른 평형·동·대지지분의 거래로 그립니다. 해제 거래는 뺐습니다.${more>0?` 평형이 많아 거래가 많은 5개 평형만 선으로 그렸고, 막대는 검색 결과 전체입니다.`:''}${vs.length?'':' 최근 3년에는 거래가 없습니다. 연도별을 눌러 보세요.'}${M?' 최근 두 달은 신고가 덜 끝나 거래량이 적게 보일 수 있습니다.':` ${end.slice(0,4)}년은 아직 끝나지 않은 해입니다.`}</p>`;
+  bindTips(box);$('#chp').onclick=e=>{const p=e.target.dataset.p;if(p){CHP=p;draw()}}};draw()}
 
 /* ───────── 가격 인사이트 ───────── */
 let IV={z:'all',met:'chg'};
