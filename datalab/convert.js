@@ -36,4 +36,9 @@ function compareData(o,n){
  const cnt=(a,k)=>{const m={};a.forEach(r=>m[k(r)]=(m[k(r)]||0)+1);return m},add=(a,b,k)=>{const m=cnt(a,k);return b.filter(r=>{const x=k(r);if(m[x]){m[x]--;return false}return true})};
  const dk=r=>[r[0],r[1],r[2],r[4],r[5],r[6],r[11],r[8]].join('|'),pk=r=>[r[0],r[1],r[2],r[4],r[6]].join('|'),yk=r=>[r[0],r[1],r[2],r[4],r[5],r[6],r[7]].join('|');
  return{deals:add(o.deals,n.deals,dk),permits:add(o.permits,n.permits,pk),pledges:add(o.pledges||[],n.pledges,yk),lost:o.deals.length-n.deals.length}}
-if(typeof module!='undefined'){module.exports=convert;convert.compareData=compareData}
+// 구역 정보 고치기 : 갱신 화면에서 적은 값을 stages에 넣는다. 바뀐 항목 이름을 돌려준다
+function applyZones(D,E,today){const out=[],St=D.stages;for(const z in E){const e=E[z],o=St.zones[z];o.plan=o.plan||{};const set=(ob,k,v,t)=>{if((ob[k]??'')!==(v??'')){ob[k]=v;out.push(z+'구역 '+t)}};
+  set(o,'apt',e.apt,'단지');set(o.plan,'old',e.old,'총 세대수');set(o.plan,'neu',e.neu,'신규 세대수');set(o.plan,'neuNote',e.neuNote,'신규 세대수 근거');set(o.plan,'fl',e.fl,'층 높이');set(o.plan,'flNote',e.flNote,'층 높이 근거');set(o,'memo',e.memo,'현재 상황');set(o,'now',e.now,'사업단계');
+  if(e.now>0){const a=(o.dates||[]).slice();while(a.length<St.steps.length)a.push('');if(a[e.now-1]!==e.date){a[e.now-1]=e.date;o.dates=a;out.push(z+'구역 완료 날짜')}}}
+ if(out.length)St.asof=today;return out}
+if(typeof module!='undefined'){module.exports=convert;convert.applyZones=applyZones;convert.compareData=compareData}
