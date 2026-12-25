@@ -12,6 +12,16 @@ const DISC=`<h2>유의사항 및 면책 고지</h2><ul>
 const FOOT='압구정 인사이드 공인중개사 사무소\n대표 오정훈\n📱 010 2132 0815';
 const pc=(x,p=1)=>x==null||!isFinite(x)?'-':(x>0?'+':x<0?'−':'')+Math.abs(x*100).toFixed(p)+'%';
 const cls=x=>x>0?'up':x<0?'down':'';
+// 등락 : 화살표와 숫자를 각각 제자리에 세워 위아래 줄이 맞게 한다
+const mvT=x=>x==null?'<span class="mv"><i></i><b>-</b></span>':`<span class="mv ${cls(x)}"><i>${x>0?'▲':x<0?'▼':''}</i><b>${f2(Math.abs(x))}</b></span>`;
+// 숫자 칸 : 오른쪽 줄 맞춤, 추정한 값이면 숫자 옆에 '추정'
+const nw=(t,est)=>`<span class="numc">${est&&t!='-'?'<em class="est">추정</em>':''}${t}</span>`;
+// 대지지분(평) : 세대 자료의 ㎡ 값으로 되돌려 소수점 셋째 자리까지
+const landT=x=>{if(!x)return'-';const M=D._lm||(D._lm=(()=>{const m={};Z.forEach(z=>D.zones[z].b.forEach(b=>m[b[2]]=b[6]));return m})());return((M[x]||x*3.305785)/3.305785).toFixed(3)};
+// 약정의 동·층이 정해지지 않았으면 공시가·대지지분(과 그 값으로 계산한 수치)은 추정이다. p[16]=엑셀의 산정기준
+const pEst=p=>!p[4]||!p[5]||!!(p[16]&&p[16]!='동·층');
+const pWhy=p=>!p[4]&&!p[5]?'동·층 미확정':!p[4]?'동 미확정':!p[5]?'층 미확정':pEst(p)?'면적 기준 추정':'';
+const ENOTE='<b>추정</b> 표시는 약정의 동이나 층이 아직 확정되지 않아 같은 단지·면적 자료로 계산한 값입니다. 확정되면 달라질 수 있습니다.';
 const zoneBar=(id,on,all='전체')=>`<div class="seg" id="${id}">${[['all',all],...Z.map(z=>[z,z+'구역'])].map(([k,t])=>`<button type="button" data-z="${k}" class="${k==on?'on':''}">${t}</button>`).join('')}</div>`;
 const MM=()=>D._m||(D._m=IN.build(D));
 const IS=()=>D._is||(D._is=(()=>{const M=MM();return{M,pl:IN.pipeline(D),est:IN.recentModel(M),bt:IN.backtest(M)}})());
@@ -20,7 +30,7 @@ const IS=()=>D._is||(D._is=(()=>{const M=MM();return{M,pl:IN.pipeline(D),est:IN.
 const PNOTE='매매약정은 정식 계약 전 단계로, 실제 계약 때 금액 등 내용이 변경되거나 수정될 수 있습니다.';
 // 약정가를 같은 단지·평형의 오늘 환산 시세와 비교
 function pledgeGap(p){const e=IS().est.est(p[1]+'|'+p[3],parseInt(p[5])<=3);return{e,g:e&&p[6]?p[6]/e-1:null}}
-function pledgeTable(a){return table(['약정일','구역','단지','평','동','층','약정가<br>(억)','직전 대비<br>(억)','지분<br>평당가','공시가<br>배수','상태','메모'],a.map(p=>{const q=p[6]!=null?pledgeBase(p):null;return tr([p[2],p[0],p[1],p[3]||'-',p[4]||'-',p[5]||'-',`<b>${p[6]==null?'-':p[6].toFixed(2)}</b>`,q?`<b class="${cls(q.v)}">${q.v>0?'▲':q.v<0?'▼':''}${f2(Math.abs(q.v))}</b><br><small>${q.t} 대비</small>`:'-',f2(p[11]),f2(p[9]),p[7]||'-',esc(p[13])])}))+'<p class="note"><b>'+PNOTE+'</b> 아직 국토부에 신고된 거래가 아니며, 토지거래허가 결과나 사정에 따라 해지될 수도 있습니다.<br>직전 대비는 같은 단지·평형의 이전 약정과 실거래신고 중 더 최근 것과 비교한 차이이며, 해제 후 재신고된 거래는 비교 대상에서 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>'}
+function pledgeTable(a){return'<div class="ft">'+table(['약정일','단지명','평','전용<br>(㎡)','동','층','약정가<br>(억)','등락','대지<br>지분','지분<br>평당가','공시가<br>(26.1.1)','공시가<br>배수','상태','비고'],a.map(p=>{const x=/해지|취소/.test(p[7]),q=p[6]!=null&&!x?pledgeBase(p):null,e=pEst(p),memo=/\d+\s*호/.test(p[13]||'')?'':won2(p[13]);return tr([p[2],p[1],p[3]||'-',f(p[14]),p[4]||'미정',p[5]||'미정',nw(p[6]==null?'-':f2(p[6])),mvT(q?q.v:null),nw(landT(p[10]),e),nw(f2(p[11]),e),nw(f2(p[8]),e),nw(f2(p[9]),e),p[7]||'-',[pWhy(p),memo,q?q.t+'과 비교':''].filter(Boolean).join(' · ')],x?'cancel':'').replace(/<td>(?=[^<]*<\/td><\/tr>)/,'<td class="memo">')}))+'</div><p class="note"><b>'+PNOTE+'</b> 아직 국토부에 신고된 거래가 아니며, 토지거래허가 결과나 사정에 따라 해지될 수도 있습니다.<br>'+(a.some(pEst)?ENOTE+'<br>':'')+'등락은 같은 단지·평형의 이전 약정과 실거래신고 중 더 최근 것과 비교한 차이이며, 해제 후 재신고된 거래는 비교 대상에서 뺐습니다. 층과 향 차이는 반영하지 않습니다.</p>'}
 
 // 같은 단지·평형에서 이 약정일보다 앞선 약정과 실거래신고 중 가장 최근 것 (같은 날이면 약정 우선, 약정끼리는 나중 등록분)
 function pledgeBase(p){const q=prevDeal(p).b;let b=null;D.pledges.forEach(o=>{if(o!==p&&o[1]==p[1]&&o[3]==p[3]&&o[6]&&o[2]<p[2]&&!/해지|취소/.test(o[7])&&(!b||o[2]>b[2]||(o[2]==b[2]&&(o[15]||0)>(b[15]||0))))b=o});
@@ -107,11 +117,11 @@ function dayBox(E){
  const e0=E[BR.d]||{o:[],p:[],c:[],y:[]},e=BR.k?{o:[],p:[],c:[],y:[],[BR.k]:e0[BR.k]}:e0,cnt=KO.reduce((s,k)=>s+e[k].length,0),dt=new Date(BR.d+'T00:00:00Z'),title=`${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 (${WD[dt.getUTCDay()]})`,txt=[];
  const dl=d=>{const rr=reReport(d),p=rr?{b:null,high:false}:prevDeal(d),v=p.b?+(d[6]-p.b[6]).toFixed(2):null;return{p,v,rr,nm:`${ZN[d[0]]} ${d[1]} ${d[3]||'-'}평`,fl:`${d[4]!='-'?d[4]+'동 ':''}${d[5]}층`}};
  const row=(d,k)=>{const x=dl(d);txt.push(`- ${x.nm} ${x.fl} ${f2(d[6])}억${k!='c'&&x.v?` (직전 같은 평형 대비 ${x.v>0?'+':'−'}${f2(Math.abs(x.v))}억)`:''}${k!='c'&&x.p.high?' [신고가]':''}${k!='c'&&x.rr?' [해제 후 재신고]':''}${k=='o'?` · 계약일 ${d[2]}`:''}`);
-  return`<li><div><b>${x.nm}</b><small>${x.fl} · 계약일 ${d[2]}${d[13]=='직거래'?' · 직거래':''}</small>${d[15]?`<small>${won2(d[15])}</small>`:''}</div><div class="amt${k=='c'?' dead':''}"><b>${f2(d[6])}억</b>${k!='c'&&x.v!=null?`<small class="${cls(x.v)}">${x.v>0?'▲':x.v<0?'▼':''}${f2(Math.abs(x.v))||0}${x.p.high?' 신고가':''}</small>`:k!='c'&&x.rr?'<small>재신고</small>':''}</div></li>`};
+  return`<li><div><b>${x.nm}</b><small>${x.fl} · 계약일 ${d[2]}${d[13]=='직거래'?' · 직거래':''}</small>${d[15]?`<small>${won2(d[15])}</small>`:''}</div><div class="amt${k=='c'?' dead':''}"><b>${f2(d[6])}억</b>${k!='c'&&x.v!=null?`<small>${x.p.high?'<span class="up">신고가</span> ':''}${mvT(x.v)}</small>`:k!='c'&&x.rr?'<small>재신고</small>':''}</div></li>`};
  const prow=p=>{txt.push(`- ${ZN[p[0]]} ${p[1]} ${permitLabel(p)}`);return`<li><div><b>${ZN[p[0]]} ${p[1]}</b><small>${esc(p[6]||'')}</small></div><div class="amt"><small class="${p[4]=='no'?'up':''}">${permitLabel(p)}</small></div></li>`};
  const yrow=p=>{const q=p[6]!=null?pledgeBase(p):null,v=q?q.v:null,nm=`${ZN[p[0]]} ${p[1]} ${p[3]||'-'}평`,fl=[p[4]?p[4]+'동':'',p[5]?p[5]+'층':''].filter(Boolean).join(' '),st=p[7]&&p[7]!='약정중'?' · '+p[7]:'',memo=/\d+\s*호/.test(p[13]||'')?'':p[13]; // 호수는 표시하지 않는다
   txt.push(`- ${nm} ${fl?fl+' ':''}${f2(p[6])}억${q?` (최근 ${q.t} 대비 ${v>0?'+':v<0?'−':''}${f2(Math.abs(v))}억)`:''} · 약정일 ${p[2]}${st}`);
-  return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f2(p[6])}억</b>${v!=null?`<small class="${cls(v)}">${v>0?'▲':v<0?'▼':''}${f2(Math.abs(v))}</small><small>${q.t} 대비</small>`:''}</div></li>`};
+  return`<li><div><b>${nm}</b><small>${fl?fl+' · ':''}약정일 ${p[2]}${esc(st)}</small>${memo?`<small>${esc(memo)}</small>`:''}</div><div class="amt"><b>${f2(p[6])}억</b>${v!=null?`<small>${mvT(v)}</small><small>${q.t} 대비</small>`:''}</div></li>`};
  // 구역 순(1→6, 기타), 같은 구역은 최근 날짜 순, 같은 날은 단지·평형 순
  const zo=r=>'123456'.includes(r[0])?+r[0]:9,srt=a=>[...a].sort((x,y)=>zo(x)-zo(y)||y[2].localeCompare(x[2])||String(x[1]).localeCompare(y[1],'ko',{numeric:true})||(+x[3]||0)-(+y[3]||0));
  const blk=(k,t,fn)=>{if(!e[k].length)return'';txt.push(`\n■ ${t} ${e[k].length}건`);return`<div><h4>${KIND[k][0]} <span class="nu">${e[k].length}건</span></h4><ul class="dl">${srt(e[k]).map(r=>fn(r,k)).join('')}</ul>${k=='y'?`<p class="note">※ ${PNOTE}</p>`:''}</div>`};
@@ -272,7 +282,7 @@ const AK=()=>D._ak||(D._ak=!D.asks?[]:D.asks.rows.map(r=>{const[z,nm,py,land,gen
  return{z,nm,py,k,land,gen,gc,own,oc,ask,src:own!=null?'집주인':'일반',e:n>=2?e:null,weak:n<5,g:n>=2&&e?ask/e-1:null,jp:land?ask/land:null,last,yp,y:y.map(p=>p[6])}}));
 const yakCell=o=>{if(!o.yp)return'-';const v=[...new Set(o.y)].sort((a,b)=>a-b),d=o.yp[0][2].slice(5).replace('-','/');return`<b>${f2(v[0])}${v.length>1?'~'+f2(v[v.length-1]):''}</b><br><small>${o.yp.length>1?`${o.yp.length}건 · 최근 `:''}${d}</small>`};
 const COST=.035+.0077; // 취득세 3.5%(1주택) + 중개보수 0.7%+부가세 : 총 투자금액 계산과 같은 기준
-const mv=v=>v==='n'?'<span class="np">신규</span>':v==null?'-':v>0?`<span class="up">▲${f2(v)}</span>`:v<0?`<span class="down">▼${f2(-v)}</span>`:'<span class="np">그대로</span>';
+const mv=v=>v==='n'?'<span class="np">신규</span>':v==null?'-':v?mvT(v):'<span class="np">그대로</span>';
 const askDay=()=>D.asks.date.replace(/-/g,'.'),askSrc=()=>{const o=Math.round((Date.parse(D.asof)-Date.parse(D.asks.date))/864e5);return`${askDay()} 네이버페이 부동산 매매 광고를 조사한 단지·평형별 최저값입니다.${o>6?` <b>조사한 지 ${o}일이 지나 지금과 다를 수 있습니다.</b>`:''} 이미 팔렸거나 조건이 다른 매물일 수 있으니 실제 매물은 상담으로 확인하세요.`};
 const HOUSE='집주인 호가는 네이버의 집주인 확인 표시가 있는 매물의 최저가이고, 집주인 매물이 없으면 일반 매물의 최저가를 씁니다.';
 const askStat=a=>{const s=a.filter(o=>o.own!=null&&o.g!=null&&!o.weak),d=a.filter(o=>o.own!=null&&typeof o.oc=='number');return{n:s.length,avg:s.length?IN.mean(s.map(o=>o.g)):null,dn:d.filter(o=>o.oc<0).length,up:d.filter(o=>o.oc>0).length}};

@@ -13,12 +13,12 @@ function convert(XLSX,old,db,yak){
   return[q,c,r['계약일'],num(r['공급평형']),dong,fl,p,g,r['해제여부']=='해제'?2:0,land,land?+(p/land).toFixed(2):null,a,/^\d{4}-/.test(r['공개일'])?r['공개일']:'',r['거래유형']||'',/^\d{4}-/.test(r['해제사유발생일'])?r['해제사유발생일']:'',r['비고']||'']}).sort((a,b)=>b[2].localeCompare(a[2]));
  const permits=P.map(r=>[z(r['구역']),r['단지명'],r['허가일자'],null,r['처분']=='허가'?'ok':r['처분']=='불허가'?'no':'cancel',r['이용목적']||'',r['주소']]);
  let pledges=old.pledges||[];
- // 매매약정 : [구역,단지,약정일,평,동,층,약정가,상태,공시가,공시가배수,지분평,지분평당가,최근거래평균,메모,전용,등록번호]
+ // 매매약정 : [구역,단지,약정일,평,동,층,약정가,상태,공시가,공시가배수,지분평,지분평당가,최근거래평균,메모,전용,등록번호,산정기준]
  const YS=w=>w&&['매매약정_DB','매매약정'].find(n=>w.Sheets[n]),yw=YS(yak)?yak:YS(db)?db:null;
  if(yak&&!YS(yak))throw new Error('약정 파일에 매매약정 시트가 없습니다.');
  if(yw){const day=v=>typeof v=='number'?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||'').slice(0,10),txt=v=>v==null||v==='-'?'':String(v);
   pledges=rows(yw,YS(yw)).filter(r=>r['구역']&&r['약정일']).map(r=>[z(r['구역']),String(r['단지명']).replace(/\(.*?\)/g,'').trim(),day(r['약정일']),num(r['공급평형']||r['평형']),txt(r['동']),txt(r['층']),num(r['약정가(억)']||r['약정금액(억)']),txt(r['상태']),num(r['공시가(억)']),num(r['공시가배수']),num(r['대지지분(평)']),num(r['지분당단가(억/평)']),num(r['최근거래평균(억)']),
-   /\d+\s*호/.test(txt(r['메모']))?'':txt(r['메모']),num(r['전용면적(㎡)']),num(r['ID'])||0]).sort((a,b)=>b[2].localeCompare(a[2])||b[15]-a[15])} // 호수가 적힌 메모는 공개 파일에 넣지 않는다
+   /\d+\s*호/.test(txt(r['메모']))?'':txt(r['메모']),num(r['전용면적(㎡)']),num(r['ID'])||0,txt(r['산정기준'])]).sort((a,b)=>b[2].localeCompare(a[2])||b[15]-a[15])} // 호수가 적힌 메모는 공개 파일에 넣지 않는다
  // 최저호가 : 전체_요약 시트에서 단지·평형별 최저값만 담는다 (동·층은 공개 파일에 넣지 않는다)
  let asks=old.asks,askHist=old.askHist||[];const AS=db.Sheets['전체_요약'];
  if(AS){const T=XLSX.utils.sheet_to_json(AS,{header:1,defval:''}),info=T.slice(0,4).flat().join(' '),dt=(info.match(/기준일시:\s*(\d{4}-\d\d-\d\d)/)||info.match(/(\d{4}-\d\d-\d\d)/)||[])[1],pv=(info.match(/직전 전수조사일\s*(\d{4}-\d\d-\d\d)/)||[])[1]||'';
