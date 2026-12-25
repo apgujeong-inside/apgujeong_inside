@@ -280,8 +280,8 @@ function compare(){
 }
 const tabs=[['b','오늘의 압구정'],['z','구역별 정보'],['i','가격 인사이트'],['c','실거래 비교'],['tax','부동산세금'],['check','지위승계 체크']];
 let PRE=null,ZL='2'; // PRE: 검색에서 넘어온 단지·평형, ZL: 마지막으로 본 구역
-const KEYS=['b',...Z,'i','c','tax','check'],fromHash=()=>{const k=decodeURIComponent(location.hash.slice(1));return KEYS.includes(k)?k:'b'};
-function go(k,at,pop){if(k=='z')k=ZL;if(Z.includes(k))ZL=k;const same=tab==k&&$('#m').dataset.k==k;tab=k;$('#m').dataset.k=k;const nk=Z.includes(k)?'z':k;
+const KEYS=['b',...Z,'i','c','tax','check'],fromHash=()=>{const k=decodeURIComponent(location.hash.slice(1));return KEYS.includes(k)||SEC.includes(k)?k:'b'},SEC=['brief','budget','index','zones'];
+function go(k,at,pop){if(SEC.includes(k))return go('b',k,pop);if(k=='z')k=ZL;if(Z.includes(k))ZL=k;const same=tab==k&&$('#m').dataset.k==k;tab=k;$('#m').dataset.k=k;const nk=Z.includes(k)?'z':k;
  $('#nav').innerHTML=tabs.map(([k,t])=>`<button type="button" data-t="${k}" class="${k==nk?'on':''}"${k==nk?' aria-current="page"':''}>${t}</button>`).join('');
  const on=$('#nav .on');if(on)$('#nav').scrollLeft=on.offsetLeft-24;
  if(!pop&&!same)history.pushState(null,'',location.pathname+location.search+(k=='b'?'':'#'+k)); // 구역·화면마다 주소가 생겨 바로 공유하고, 뒤로 가기도 된다
