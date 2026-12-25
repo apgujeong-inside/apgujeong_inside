@@ -19,8 +19,17 @@ function convert(XLSX,old,db,yak){
  if(yw){const day=v=>typeof v=='number'?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):String(v||'').slice(0,10),txt=v=>v==null||v==='-'?'':String(v);
   pledges=rows(yw,YS(yw)).filter(r=>r['구역']&&r['약정일']).map(r=>[z(r['구역']),String(r['단지명']).replace(/\(.*?\)/g,'').trim(),day(r['약정일']),num(r['공급평형']||r['평형']),txt(r['동']),txt(r['층']),num(r['약정가(억)']||r['약정금액(억)']),txt(r['상태']),num(r['공시가(억)']),num(r['공시가배수']),num(r['대지지분(평)']),num(r['지분당단가(억/평)']),num(r['최근거래평균(억)']),
    /\d+\s*호/.test(txt(r['메모']))?'':txt(r['메모']),num(r['전용면적(㎡)']),num(r['ID'])||0]).sort((a,b)=>b[2].localeCompare(a[2])||b[15]-a[15])} // 호수가 적힌 메모는 공개 파일에 넣지 않는다
+ // 최저호가 : 전체_요약 시트에서 단지·평형별 최저값만 담는다 (동·층은 공개 파일에 넣지 않는다)
+ let asks=old.asks,askHist=old.askHist||[];const AS=db.Sheets['전체_요약'];
+ if(AS){const T=XLSX.utils.sheet_to_json(AS,{header:1,defval:''}),info=T.slice(0,4).flat().join(' '),dt=(info.match(/기준일시:\s*(\d{4}-\d\d-\d\d)/)||info.match(/(\d{4}-\d\d-\d\d)/)||[])[1],pv=(info.match(/직전 전수조사일\s*(\d{4}-\d\d-\d\d)/)||[])[1]||'';
+  const hi=T.findIndex(r=>r[0]=='구역'&&r[1]=='단지명'),H=(T[hi]||[]).map(x=>String(x).replace(/\s/g,'')),at=k=>H.findIndex(x=>x.startsWith(k)),cL=at('대지지분'),cG=at('일반최저호가'),cO=at('집주인최저호가');
+  if(hi<0||cG<0||cO<0||!dt)throw new Error('전체_요약 시트의 제목 줄(구역, 단지명, 평형, 일반 최저호가, 집주인 최저호가)이나 기준일시를 찾지 못했습니다.');
+  const chg=x=>/신규/.test(x)?'n':x===''||x==='-'?null:num(String(x).replace(/[+억\s]/g,'')),land=x=>{const a=String(x).split('~').map(Number).filter(isFinite);return a.length?+(a.reduce((p,q)=>p+q,0)/a.length).toFixed(2):null};
+  const ar=T.slice(hi+1).filter(r=>/^[1-6]구역$/.test(r[0])&&r[1]&&num(r[2])).map(r=>[z(r[0]),String(r[1]).trim(),parseInt(r[2]),land(r[cL]),num(r[cG]),chg(r[cG+1]),num(r[cO]),chg(r[cO+1])]).filter(r=>r[4]!=null||r[6]!=null);
+  if(ar.length){asks={date:dt,prev:pv,rows:ar};const sub=(p,x)=>p==null||typeof x!='number'?null:+(p-x).toFixed(2),pack=f=>Object.fromEntries(ar.map(r=>[r[1]+'|'+r[2],f(r)]));
+   const add=(d,o)=>{askHist=askHist.filter(x=>x[0]!=d).concat([[d,o]])};if(pv&&!askHist.some(x=>x[0]==pv))add(pv,pack(r=>[sub(r[4],r[5]),sub(r[6],r[7])]));add(dt,pack(r=>[r[4],r[6]]));askHist=askHist.sort((a,b)=>a[0].localeCompare(b[0])).slice(-150)}} // 조사할 때마다 쌓아 두는 호가 기록
  const asof=[...deals.map(d=>d[12]),...permits.map(p=>p[2]),...pledges.map(p=>p[2])].filter(Boolean).sort().pop();
- return{...old,asof,deals,permits,pledges};
+ return{...old,asof,deals,permits,pledges,...(asks?{asks,askHist}:{})};
 }
 // 이전 자료와 비교해 무엇이 새로 들어왔는지 정리
 function compareData(o,n){
