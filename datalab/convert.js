@@ -28,9 +28,27 @@ function convert(XLSX,old,db,yak){
   const ar=T.slice(hi+1).filter(r=>/^[1-6]구역$/.test(r[0])&&r[1]&&num(r[2])).map(r=>[z(r[0]),String(r[1]).trim(),parseInt(r[2]),land(r[cL]),num(r[cG]),chg(r[cG+1]),num(r[cO]),chg(r[cO+1])]).filter(r=>r[4]!=null||r[6]!=null);
   if(ar.length){asks={date:dt,prev:pv,rows:ar};const sub=(p,x)=>p==null||typeof x!='number'?null:+(p-x).toFixed(2),pack=f=>Object.fromEntries(ar.map(r=>[r[1]+'|'+r[2],f(r)]));
    const add=(d,o)=>{askHist=askHist.filter(x=>x[0]!=d).concat([[d,o]])};if(pv&&!askHist.some(x=>x[0]==pv))add(pv,pack(r=>[sub(r[4],r[5]),sub(r[6],r[7])]));add(dt,pack(r=>[r[4],r[6]]));askHist=askHist.sort((a,b)=>a[0].localeCompare(b[0])).slice(-150)}} // 조사할 때마다 쌓아 두는 호가 기록
+ // 재건축 소식 : 위쪽 표(구역별 현재 단계)와 아래쪽 표(상세 이력)를 읽는다
+ let news=old.news,stages=old.stages;const NS=Object.keys(db.Sheets).find(n=>/재건축.*소식/.test(n));
+ if(NS){const T=XLSX.utils.sheet_to_json(db.Sheets[NS],{header:1,defval:''}).map(r=>r.map(x=>typeof x=='number'&&x>40000&&x<60000?new Date(Math.round((x-25569)*864e5)).toISOString().slice(0,10):String(x).trim())),day=(T.slice(0,3).flat().join(' ').match(/(\d{4})-(\d\d)-(\d\d)/)||[]).slice(1).join('.');
+  const a=T.findIndex(r=>r[0]=='구역'),b=T.findIndex(r=>r[0]=='일자');if(a<0||b<0)throw new Error('재건축 소식 탭에서 제목 줄(구역 / 일자)을 찾지 못했습니다.');
+  stages=JSON.parse(JSON.stringify(old.stages));
+  const ha=T[a],ia=k=>ha.findIndex(x=>x.startsWith(k));T.slice(a+1,b).forEach(r=>{const o=/^[1-6]구역$/.test(r[0])&&stages.zones[r[0][0]];if(!o)return;const raw=r[ia('핵심')],p=o.brief||{};
+   o.brief={...p,status:r[ia('현재')],next:r[ia('다음')],raw,hist:p.raw===raw&&p.hist?p.hist:histOf(raw,r[ia('다음')])}});
+  const hb=T[b],ib=(...k)=>hb.findIndex(x=>k.some(q=>x.startsWith(q))),g=(r,i)=>i<0?'':r[i]||'',iD=0,iZ=ib('구역'),iC=ib('진행'),iT=ib('핵심'),iS=ib('출처'),iU=ib('원문'),jT=ib('사이트 제목'),jD=ib('사이트 설명'),jX=ib('사이트 표시'),keep={};(old.news||[]).forEach(n=>keep[n.k]=n);
+  news=T.slice(b+1).filter(r=>/^\d{4}-\d\d/.test(r[iD])&&r[iT]).map(r=>{const k=hash(r[iD]+r[iZ]+r[iT]),q=keep[k],m=newsText(r[iT]),z=(r[iZ].match(/^([1-6])구역/)||[0,'0'])[1],url=g(r,iU);
+   const n=q&&!g(r,jT)&&!g(r,jD)?{...q}:{k,d:r[iD],z,c:g(r,iC),t:g(r,jT)||m.t,x:g(r,jD)||m.x,s:g(r,iS).replace(/\(\d\d:\d\d\)/,'').trim(),u:/^https?:\/\//.test(url)?url:''};
+   if(/^(x|아니|빼|숨)/i.test(g(r,jX)))n.h=1;return n});
+  if(day)stages.asof=day}
  const asof=[...deals.map(d=>d[12]),...permits.map(p=>p[2]),...pledges.map(p=>p[2])].filter(Boolean).sort().pop();
- return{...old,asof,deals,permits,pledges,...(asks?{asks,askHist}:{})};
+ return{...old,asof,deals,permits,pledges,stages,...(news?{news}:{}),...(asks?{asks,askHist}:{})};
 }
+const hash=t=>{let h=5381;for(const c of t)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
+// '2026-05 시공사 / 12-10 입찰' 같은 글을 날짜와 내용으로 나눈다
+function histOf(raw,next){let y='';const o=String(raw).split(/\s*\/\s+|\s+\/\s*/).filter(Boolean).map(p=>{const m=p.match(/^((?:\d{4}-)?\d\d(?:-\d\d)?(?:~[\d-]+)?|\d+~\d+월)\s+(.*)$/);if(!m)return['',p];let d=m[1];const q=d.match(/^(\d{4})-/);if(q)y=q[1];else if(y&&/^\d\d-\d\d/.test(d))d=y+'-'+d;return[d.replace(/-/g,'.'),m[2]]});if(next)o.push(['다음 목표',next,1]);return o}
+// 원문에서 메모와 매체 표시를 걷어내고 첫 문장을 제목으로 쓴다
+function newsText(raw){let x=String(raw).replace(/`/g,'').replace(/\([^()]*(정훈|블로그|발송)[^()]*\)/g,'').replace(/\s*기사:.*$/,'').replace(/\(\d\d:\d\d\)/g,'').replace(/^[^:]{2,40}:\s+/,'').replace(/\s+/g,' ').trim();
+ let t=x.split(/(?<=[가-힣)])\.\s/)[0];if(t.length>58)t=t.slice(0,56).replace(/\s\S*$/,'')+'…';return{t:t.replace(/\.$/,''),x}}
 // 이전 자료와 비교해 무엇이 새로 들어왔는지 정리
 function compareData(o,n){
  const cnt=(a,k)=>{const m={};a.forEach(r=>m[k(r)]=(m[k(r)]||0)+1);return m},add=(a,b,k)=>{const m=cnt(a,k);return b.filter(r=>{const x=k(r);if(m[x]){m[x]--;return false}return true})};
@@ -38,7 +56,7 @@ function compareData(o,n){
  return{deals:add(o.deals,n.deals,dk),permits:add(o.permits,n.permits,pk),pledges:add(o.pledges||[],n.pledges,yk),lost:o.deals.length-n.deals.length}}
 // 구역 정보 고치기 : 갱신 화면에서 적은 값을 stages에 넣는다. 바뀐 항목 이름을 돌려준다
 function applyZones(D,E,today){const out=[],St=D.stages;for(const z in E){const e=E[z],o=St.zones[z];o.plan=o.plan||{};const set=(ob,k,v,t)=>{if((ob[k]??'')!==(v??'')){ob[k]=v;out.push(z+'구역 '+t)}};
-  set(o,'apt',e.apt,'단지');set(o.plan,'old',e.old,'총 세대수');set(o.plan,'neu',e.neu,'신규 세대수');set(o.plan,'neuNote',e.neuNote,'신규 세대수 근거');set(o.plan,'fl',e.fl,'층 높이');set(o.plan,'flNote',e.flNote,'층 높이 근거');set(o,'memo',e.memo,'현재 상황');set(o,'now',e.now,'사업단계');
+  set(o,'apt',e.apt,'단지');set(o.plan,'old',e.old,'총 세대수');set(o.plan,'neu',e.neu,'신규 세대수');set(o.plan,'neuNote',e.neuNote,'신규 세대수 근거');set(o.plan,'fl',e.fl,'층 높이');set(o.plan,'flNote',e.flNote,'층 높이 근거');set(o,'memo',e.memo,'현재 상황');set(o,'check',e.check,'확인할 점');set(o,'now',e.now,'사업단계');
   if(e.now>0){const a=(o.dates||[]).slice();while(a.length<St.steps.length)a.push('');if(a[e.now-1]!==e.date){a[e.now-1]=e.date;o.dates=a;out.push(z+'구역 완료 날짜')}}}
  if(out.length)St.asof=today;return out}
 if(typeof module!='undefined'){module.exports=convert;convert.applyZones=applyZones;convert.compareData=compareData}

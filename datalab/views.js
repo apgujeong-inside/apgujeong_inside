@@ -46,7 +46,7 @@ const pageHead=(t,s,z)=>`<div class="pgh"><h1>${t}</h1><p>${s}</p><span class="a
 // 구역 요약 : 최근 12개월 정상 거래 건수와 평균 지분평당가
 // 구역에 그 평형대(lo 이상 hi 미만) 세대가 실제로 있는지 : 세대 목록 기준
 const hasPy=(z,lo,hi)=>{const o=D._py||(D._py={});if(!o[z]){const Q=D.zones[z];o[z]=[...new Set(Q.u.split(';').map(u=>+Q.b[u.split(',')[2]][3]))]}return o[z].some(p=>p>=lo&&p<hi)};
-const ZS=()=>D._zs||(D._zs=Object.fromEntries(Z.map(z=>{const from=IN.shift(D.asof,-365),a=D.deals.filter(d=>d[0]==z&&d[8]!=2&&d[6]&&d[2]>from),st=D.stages.zones[z];return[z,{n:a.length,jp:avg(a.map(d=>d[10]).filter(Boolean)),pl:st.plan,step:D.stages.steps[Math.max(0,st.now-1)]}]})));
+const ZS=()=>D._zs||(D._zs=Object.fromEntries(Z.map(z=>{const from=IN.shift(D.asof,-365),a=D.deals.filter(d=>d[0]==z&&d[8]!=2&&d[6]&&d[2]>from),st=D.stages.zones[z];return[z,{n:a.length,jp:avg(a.map(d=>d[10]).filter(Boolean)),pl:st.plan,step:zst(z)||D.stages.steps[Math.max(0,st.now-1)]}]})));
 const sd8=t=>t.slice(2).replace(/-/g,'.');
 let HZ='2';
 function home(){
@@ -61,6 +61,7 @@ function home(){
  <section class="full" id="brief"></section>
  ${budgetHTML()}
  <section id="index"><div class="ti"><h2>압구정 가격지수</h2><span>같은 단지, 같은 평형끼리 비교한 최근 3년 흐름</span></div><div id="hix"><p class="note">계산하는 중…</p></div><div class="btns"><button type="button" data-go="i">가격 인사이트 자세히 보기</button></div></section>
+ ${NEWS(()=>1).length?`<section id="news"><div class="ti"><h2>재건축 소식</h2><span>${D.stages.asof} 기준 · 제목을 누르면 내용이 나옵니다</span></div>${newsList(NEWS(n=>n.z!='0').slice(0,6),1)}</section>`:''}
  <section id="zones"><div class="ti"><h2>압구정 재건축 구역</h2><span>거래와 지분평당가는 최근 12개월 기준</span></div><div class="zc"><table><tr>${['구역','단지','총 세대수','신규 세대수','층 높이','사업단계','거래','지분평당가'].map(x=>`<th>${x}</th>`).join('')}</tr>${Z.map(z=>{const o=S[z];return tr([`<button type="button" class="lk" data-go="${z}">${z}구역</button>`,apt(z),f(o.pl.old),o.pl.neu?f(o.pl.neu):'미정',o.pl.fl?o.pl.fl+'층':'미정',o.step,o.n+'건',`<b>${o.jp==null?'-':o.jp.toFixed(2)+'억'}</b>`])}).join('')}</table></div></section>`;
  const pick=z=>{if(!z)return;HZ=z;document.querySelectorAll('.zg').forEach(g=>g.classList.toggle('on',g.dataset.z==z));document.querySelectorAll('#hz button').forEach(b=>{b.classList.toggle('on',b.dataset.z==z);b.setAttribute('aria-pressed',b.dataset.z==z)});zoneInfo(z)};
  $('.map svg').onclick=e=>{const g=e.target.closest('.zg');if(g)pick(g.dataset.z)};$('#hz').onclick=e=>pick(e.target.dataset.z);pick(HZ);
@@ -252,6 +253,15 @@ function valueMap(M,est){
  P.filter(p=>p.on).sort((a,b)=>Math.abs(b.y)-Math.abs(a.y)).forEach(p=>{const lx=X(p.x),w=nm(p.k).length*10;for(const ly of [Y(p.y)-p.r-4,Y(p.y)+p.r+13]){if(box.some(b=>Math.abs(b[0]-lx)<(b[2]+w)/2&&Math.abs(b[1]-ly)<14)||lx-w/2<L||lx+w/2>W-20||P.some(q=>q!=p&&Math.abs(X(q.x)-lx)<w/2+q.r&&Math.abs(Y(q.y)-(ly-4))<q.r+6))continue;box.push([lx,ly,w]);s+=T(lx,ly,nm(p.k),'middle','lab sm');break}});
  $('#map').innerHTML=`<div class="cw"><svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg></div><p class="note"><b>세로축</b>은 이 단지·평형이 지난 3년의 평소 가격 관계보다 요즘 비싸게(+) 또는 싸게(−) 거래되는 정도입니다. 원이 클수록 거래가 많습니다. 과거에는 이런 격차가 다음 반기까지 평균 3분의 1가량만 남았지만, 거래가 적어 생긴 우연도 섞여 있으니 층·향·수리 상태를 꼭 확인하세요.</p>`+tv(['구역','단지·평형','환산 시세(억)','공시가배수','평소 대비','12개월 건수'],P.slice().sort((a,b)=>a.y-b.y).map(p=>tr([p.z,nm(p.k),f(p.e,1),p.x.toFixed(2),(p.y*100).toFixed(1),p.n])));
  if(good.length)$('#map').insertAdjacentHTML('afterbegin',`<p class="pick3">살펴볼 후보 ${good.filter(p=>IV.z=='all'||p.z==IV.z).slice(0,3).map(p=>`<span><b>${p.z}구역 ${nm(p.k)}</b> 환산 ${f(p.e,1)}억 · 평소 대비 ${pc(p.y)}</span>`).join('')||'<span>이 구역에는 없습니다</span>'}</p>`)}
+/* ───────── 재건축 진행상황 · 소식 ───────── */
+const hx=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),zst=z=>(D.stages.zones[z].brief||{}).status;
+const nd=d=>d.replace(/^20/,'').replace(/-/g,'.'),NEWS=f=>(D.news||[]).filter(n=>!n.h&&f(n));
+const newsList=(a,tag)=>`<ul class="nw">${a.map(n=>`<li><details><summary><span class="m"><time>${nd(n.d)}</time>${tag?`<em>${n.z=='0'?'공통':n.z+'구역'}</em>`:''}<i>${hx(n.c)}</i></span><b>${hx(n.t)}</b></summary><p>${hx(n.x)}</p><p class="src">${n.s?'출처: '+hx(n.s):''}${n.u?` <a href="${hx(n.u)}" target="_blank" rel="noopener">원문 보기</a>`:''}${tag&&n.z!='0'?` <button type="button" class="lk" data-go="${n.z}" data-at="s1">${n.z}구역 진행상황 보기</button>`:''}</p></details></li>`).join('')}</ul>`;
+function stageHead(z){const o=D.stages.zones[z],b=o.brief||{};return`<div class="now3"><div><small>지금</small><b>${hx(b.status||D.stages.steps[Math.max(0,o.now-1)])}</b><p>${hx(o.memo)}</p></div><div><small>다음 목표</small><b class="t">${hx(b.next||'일정 미정')}</b></div>${o.check?`<div><small>매수 전 확인할 점</small><p>${hx(o.check)}</p><button type="button" class="lk" data-go="check">지위승계 체크하기</button></div>`:''}</div>${b.parts?`<div class="pts">${b.parts.map(p=>`<div><b>${hx(p[0])}</b><small>${hx(p[1])}</small><strong>${hx(p[2])}</strong><span>${hx(p[3])}</span></div>`).join('')}</div>`:''}`}
+function stageBody(z){const b=D.stages.zones[z].brief||{},a=NEWS(n=>n.z==z),c=NEWS(n=>n.z=='0');if(!b.hist&&!a.length)return'';
+ return`<div class="pr"><div><h3>지나온 길과 남은 일정</h3><ol class="hs">${(b.hist||[]).map(r=>`<li class="${r[2]?'f':''}"><time>${hx(r[0]).replace('~','~<wbr>')}</time><span>${hx(r[1])}${r[2]?' <em>목표</em>':''}</span></li>`).join('')}</ol></div><div id="nws" data-z="${z}"><h3>재건축 소식</h3><div class="seg sm"><button type="button" class="on" data-n="z" aria-pressed="true">${z}구역 ${a.length}건</button><button type="button" data-n="c" aria-pressed="false">압구정 공통 ${c.length}건</button></div><div id="nwl"></div></div></div>`}
+function bindNews(z){const w=$('#nws');if(!w)return;let k='z',full=false;const draw=()=>{const a=NEWS(n=>n.z==(k=='z'?z:'0'));$('#nwl').innerHTML=(a.length?newsList(full?a:a.slice(0,5)):'<p class="note">등록된 소식이 없습니다.</p>')+(a.length>5?`<button type="button" class="more">${full?'5건만 보기':`나머지 ${a.length-5}건 더 보기`}</button>`:'')};
+ w.onclick=e=>{const n=e.target.dataset.n;if(n){k=n;full=false;w.querySelectorAll('[data-n]').forEach(b=>{b.classList.toggle('on',b.dataset.n==n);b.setAttribute('aria-pressed',b.dataset.n==n)});draw()}else if(e.target.classList.contains('more')){full=!full;draw()}};draw()}
 /* ───────── 최저호가 (네이버페이 부동산 전수조사, 단지·평형별 최저값만 담음) ───────── */
 // D.asks.rows : [구역,단지,평형,대지지분평,일반 최저,일반 변동,집주인 최저,집주인 변동]  변동은 직전 조사 대비, 'n'=신규
 const EST=()=>D._est||(D._est=IN.recentModel(MM()));
