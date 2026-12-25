@@ -69,7 +69,6 @@ function home(){
  <div class="un"><div class="wrap"><div class="zt" id="hz" role="group" aria-label="지도에서 볼 구역">${Z.map(z=>`<button type="button" data-z="${z}">${z}구역</button>`).join('')}</div><p class="note">구역 이름 아래 숫자는 최근 12개월 평균 지분평당가이며, 색이 진할수록 높습니다. 구역 모양은 서울시 도시계획사업 공간정보(2026년 9월) 기준이며, 한강과 도로, 역은 약도입니다. 정확한 경계는 고시도면으로 확인하세요.</p></div></div></section>
  <div class="zi" id="zi"></div>
  <section class="full" id="brief"></section>
- ${ktBand('home')}
  ${dealTeaser()}
  ${budgetHTML()}
  <section id="index"><div class="ti"><h2>압구정 가격지수</h2><span>같은 단지, 같은 평형끼리 비교한 최근 3년 흐름</span></div><div id="hix"><p class="note">계산하는 중…</p></div><div class="btns"><button type="button" data-go="i">가격 인사이트 자세히 보기</button></div></section>
@@ -334,18 +333,19 @@ function legacyTab(key){
   const up=()=>{const b=$('#vb');if(!b)return;const re5=d.querySelector('.cksub-t.on');b.hidden=re5&&re5.dataset.ctab!='succ';b.className='vbar '+s.className;b.textContent='현재 판정 · '+v.textContent};up();new MutationObserver(up).observe(d.querySelector('#checkView'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']})}}
 
 /* ───────── 카톡 문의 ─────────
-   KT_URL 에 카카오톡 채널이나 오픈채팅 주소를 넣으면 버튼이 '카톡으로 바로 문의하기'로 바뀌어 바로 열린다 */
-const KT='압구정인사이드',KT_URL='';
+   kakao.js 에 카카오톡 채널(또는 오픈채팅) 주소를 넣으면 친구 추가와 1:1 문의 버튼이 카카오톡으로 바로 연결된다 */
+const KT='압구정인사이드',KT_URL=(()=>{const u=String(window.KAKAO_URL||'').trim().replace(/^http:/,'https:');return/^https:\/\/(pf|open)\.kakao\.com\/[\w\-\/]+$/.test(u)?u.replace(/\/(chat|friend)?\/?$/,''):''})(),KT_CH=/^https:\/\/pf\./.test(KT_URL);
 const ktIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.3 3.3-9.3 7.4 0 2.6 1.7 4.9 4.3 6.2l-.8 3.6 4.1-2.6c.6.1 1.1.1 1.7.1 5.2 0 9.3-3.3 9.3-7.3S17.200 3.500 12 3.500z" fill="currentColor"/></svg>';
-const ktMain=()=>KT_URL?`<a class="kb" href="${KT_URL}" target="_blank" rel="noopener">${ktIcon}카톡으로 바로 문의하기</a>`:`<button type="button" class="kb" data-kt="name">카톡 이름 복사</button>`;
-const ktHow=KT_URL?'버튼을 누르면 카카오톡 대화방이 열립니다.':`카카오톡 검색창에 <b>${KT}</b>를 입력하세요.`;
-const ktBand=w=>`<section class="full kt${w=='home'?' hm':''}" aria-label="카톡 문의"><div class="wrap"><div class="kl"><small>매수 상담</small><h2>카톡 문의는 <em>${KT}</em></h2><p>관심 있는 단지와 평형, 예산을 보내 주세요.<br>${ktHow}</p><div class="kbs">${ktMain()}<button type="button" class="kb2" data-kt="msg">문의 글 복사</button></div></div>
- <div class="kc" aria-hidden="true"><div class="kh">${ktIcon}<b>${KT}</b></div><p class="me">신현대9차 35평 보고 있습니다.<br>예산에 맞는 매물이 있을까요?</p><p class="yo">네, 안녕하세요.<br>예산과 입주 계획을 알려 주시면<br>맞는 매물을 찾아 드리겠습니다.</p><span>대화 예시</span></div></div></section>`;
+const ktA=(u,t,c,i)=>`<a class="${c}" href="${u}" target="_blank" rel="noopener">${i||''}${t}</a>`;
+const ktMain=()=>KT_CH?ktA(KT_URL+'/friend','카톡 친구 추가','kb',ktIcon)+ktA(KT_URL+'/chat','바로 1:1 문의','kb2'):KT_URL?ktA(KT_URL,'카톡으로 바로 문의','kb',ktIcon):`<button type="button" class="kb" data-kt="name">카톡 이름 복사</button>`;
+const ktMsgB=()=>KT_URL?'<button type="button" class="lk ktm" data-kt="msg">문의 글 복사해서 붙여넣기</button>':'<button type="button" class="kb2" data-kt="msg">문의 글 복사</button>';
+const ktHow=KT_URL?'버튼을 누르면 카카오톡으로 연결됩니다.':`카카오톡 검색창에 <b>${KT}</b>를 입력하세요.`;
 // 보고 있던 화면에 맞춰 문의 글을 채워 준다
 function ktMsg(){const dl=tab=='deal'&&typeof DQ!='undefined',z=Z.includes(tab)?tab:dl&&DQ.z!='all'?DQ.z:'',c=dl&&DQ.c?DQ.c.replace('*','')+(DQ.p&&!DQ.p.includes('-')?' '+DQ.p+'평':''):'',p=dl&&!c&&DQ.p?dPyT(DQ.p):'';
  return`압구정 매수 상담 문의드립니다.\n- 관심 구역: ${z?z+'구역':''}\n- 관심 단지·평형: ${c||p}\n- 예산: \n- 입주 또는 투자: `}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-kt]');if(t){copyText(t.dataset.kt=='name'?KT:ktMsg(),t);return}
- const f=$('#ktf');if(!f)return;if(e.target.closest('#ktb')){const o=f.classList.toggle('open');$('#ktb').setAttribute('aria-expanded',o);$('#ktp').hidden=!o}else if(e.target.closest('#ktx')||!e.target.closest('#ktf')){f.classList.remove('open');$('#ktb').setAttribute('aria-expanded',false);$('#ktp').hidden=true}});
+ const f=$('#ktf');if(!f||!$('#ktp'))return;if(e.target.closest('#ktb')){const o=f.classList.toggle('open');$('#ktb').setAttribute('aria-expanded',o);$('#ktp').hidden=!o}else if(e.target.closest('#ktx')||!e.target.closest('#ktf')){f.classList.remove('open');$('#ktb').setAttribute('aria-expanded',false);$('#ktp').hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#ktp')&&!$('#ktp').hidden){$('#ktp').hidden=true;$('#ktf').classList.remove('open');$('#ktb').setAttribute('aria-expanded',false);$('#ktb').focus()}});
-(()=>{const f=document.querySelector('footer'),d=document.createElement('div');d.id='ktbot';d.innerHTML=ktBand('');f.before(d);
- const b=document.createElement('div');b.id='ktf';b.innerHTML=`<div id="ktp" role="dialog" aria-label="카톡 문의 안내" hidden><button type="button" id="ktx" aria-label="닫기">×</button><small>카톡 문의</small><strong>${KT}</strong><p>${ktHow}</p>${ktMain()}<button type="button" class="kb2" data-kt="msg">문의 글 복사</button><a href="tel:01021320815">전화 상담 010-2132-0815</a></div><button type="button" id="ktb" aria-expanded="false" aria-controls="ktp">${ktIcon}<span><small>카톡 문의</small>${KT}</span></button>`;document.body.append(b)})();
+(()=>{const b=document.createElement('div');b.id='ktf';
+ // 오픈채팅 주소면 떠 있는 버튼을 누르는 즉시 대화방으로 간다
+ b.innerHTML=KT_URL&&!KT_CH?`<a id="ktb" href="${KT_URL}" target="_blank" rel="noopener" aria-label="카톡 문의 ${KT}, 오픈채팅방 열기">${ktIcon}<span><small>카톡 문의</small>${KT}</span></a>`:`<div id="ktp" role="dialog" aria-label="카톡 문의 안내" hidden><button type="button" id="ktx" aria-label="닫기">×</button><small>카톡 문의</small><strong>${KT}</strong><p>${ktHow}</p>${ktMain()}${ktMsgB()}<a href="tel:01021320815">전화 상담 010-2132-0815</a></div><button type="button" id="ktb" aria-expanded="false" aria-controls="ktp">${ktIcon}<span><small>카톡 문의</small>${KT}</span></button>`;document.body.append(b)})();
