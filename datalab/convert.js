@@ -33,8 +33,9 @@ function convert(XLSX,old,db,yak){
  if(NS){const T=XLSX.utils.sheet_to_json(db.Sheets[NS],{header:1,defval:''}).map(r=>r.map(x=>typeof x=='number'&&x>40000&&x<60000?new Date(Math.round((x-25569)*864e5)).toISOString().slice(0,10):String(x).trim())),day=(T.slice(0,3).flat().join(' ').match(/(\d{4})-(\d\d)-(\d\d)/)||[]).slice(1).join('.');
   const a=T.findIndex(r=>r[0]=='구역'),b=T.findIndex(r=>r[0]=='일자');if(a<0||b<0)throw new Error('재건축 소식 탭에서 제목 줄(구역 / 일자)을 찾지 못했습니다.');
   stages=JSON.parse(JSON.stringify(old.stages));
-  const ha=T[a],ia=k=>ha.findIndex(x=>x.startsWith(k));T.slice(a+1,b).forEach(r=>{const o=/^[1-6]구역$/.test(r[0])&&stages.zones[r[0][0]];if(!o)return;const raw=r[ia('핵심')],p=o.brief||{};
-   o.brief={...p,status:r[ia('현재')],next:r[ia('다음')],raw,hist:p.raw===raw&&p.hist?p.hist:histOf(raw,r[ia('다음')])}});
+  const ha=T[a],ia=k=>ha.findIndex(x=>x.startsWith(k));T.slice(a+1,b).forEach(r=>{const o=/^[1-6]구역$/.test(r[0])&&stages.zones[r[0][0]];if(!o)return;const raw=r[ia('핵심')],p=o.brief||{},col=(...k)=>{const i=ha.findIndex(x=>k.some(q=>x.startsWith(q)));return i<0?'':r[i]||''},z=r[0][0];
+   o.brief={...p,status:r[ia('현재')],next:r[ia('다음')],raw,hist:p.raw===raw&&p.next===r[ia('다음')]&&p.hist?p.hist:histOf(raw,r[ia('다음')])};
+   zoneAuto(z,o,p,raw,col,stages.steps,day)});
   const hb=T[b],ib=(...k)=>hb.findIndex(x=>k.some(q=>x.startsWith(q))),g=(r,i)=>i<0?'':r[i]||'',iD=0,iZ=ib('구역'),iC=ib('진행'),iT=ib('핵심'),iS=ib('출처'),iU=ib('원문'),jT=ib('사이트 제목'),jD=ib('사이트 설명'),jX=ib('사이트 표시'),keep={};(old.news||[]).forEach(n=>keep[n.k]=n);
   news=T.slice(b+1).filter(r=>/^\d{4}-\d\d/.test(r[iD])&&r[iT]).map(r=>{const k=hash(r[iD]+r[iZ]+r[iT]),q=keep[k],m=newsText(r[iT]),z=(r[iZ].match(/^([1-6])구역/)||[0,'0'])[1],url=g(r,iU);
    const n=q&&!g(r,jT)&&!g(r,jD)?{...q}:{k,d:r[iD],z,c:g(r,iC),t:g(r,jT)||m.t,x:g(r,jD)||m.x,s:g(r,iS).replace(/\(\d\d:\d\d\)/,'').trim(),u:/^https?:\/\//.test(url)?url:''};
@@ -54,9 +55,17 @@ function compareData(o,n){
  const cnt=(a,k)=>{const m={};a.forEach(r=>m[k(r)]=(m[k(r)]||0)+1);return m},add=(a,b,k)=>{const m=cnt(a,k);return b.filter(r=>{const x=k(r);if(m[x]){m[x]--;return false}return true})};
  const dk=r=>[r[0],r[1],r[2],r[4],r[5],r[6],r[11],r[8]].join('|'),pk=r=>[r[0],r[1],r[2],r[4],r[6]].join('|'),yk=r=>[r[0],r[1],r[2],r[4],r[5],r[6],r[7]].join('|');
  return{deals:add(o.deals,n.deals,dk),permits:add(o.permits,n.permits,pk),pledges:add(o.pledges||[],n.pledges,yk),lost:o.deals.length-n.deals.length}}
-// 구역 정보 고치기 : 갱신 화면에서 적은 값을 stages에 넣는다. 바뀐 항목 이름을 돌려준다
-function applyZones(D,E,today){const out=[],St=D.stages;for(const z in E){const e=E[z],o=St.zones[z];o.plan=o.plan||{};const set=(ob,k,v,t)=>{if((ob[k]??'')!==(v??'')){ob[k]=v;out.push(z+'구역 '+t)}};
-  set(o,'apt',e.apt,'단지');set(o.plan,'old',e.old,'총 세대수');set(o.plan,'neu',e.neu,'신규 세대수');set(o.plan,'neuNote',e.neuNote,'신규 세대수 근거');set(o.plan,'fl',e.fl,'층 높이');set(o.plan,'flNote',e.flNote,'층 높이 근거');set(o,'memo',e.memo,'현재 상황');set(o,'check',e.check,'확인할 점');set(o,'now',e.now,'사업단계');
-  if(e.now>0){const a=(o.dates||[]).slice();while(a.length<St.steps.length)a.push('');if(a[e.now-1]!==e.date){a[e.now-1]=e.date;o.dates=a;out.push(z+'구역 완료 날짜')}}}
- if(out.length)St.asof=today;return out}
-if(typeof module!='undefined'){module.exports=convert;convert.applyZones=applyZones;convert.compareData=compareData}
+// 엑셀의 '현재 단계' 글에서 마지막으로 마친 단계 번호를 읽는다 (0 정비계획 진행 중, 1 정비계획, 2 추진위 … 11 준공). 모르면 null
+function stepOf(t){t=String(t||'');const ing=/준비|신청|접수|협의|추진|목표|예정|진행|검토|대기|공람|심의 중|협상/.test(t)&&!/통과|완료|가결|의결|인가 고시/.test(t);
+ const K=[[/준공|입주/,11],[/착공|공사/,10],[/이주|철거/,9],[/관리처분/,8],[/분양신청/,7],[/사업시행/,6],[/통합심의/,5],[/시공사/,4],[/조합\s*설립\s*추진위|추진위/,2],[/조합\s*설립/,3],[/정비계획/,1]];
+ for(const[k,n]of K)if(k.test(t)){if(n==2)return 2;const p=k.exec(t)[0];if(p=='분양신청')return/완료|마감/.test(t)?7:6;return ing?n-1:n}return null}
+// 요약 표 한 줄로 구역 정보(사업단계, 세대수, 층)를 고친다. 칸이 따로 있으면 그 값을, 없으면 글에서 찾는다
+function zoneAuto(z,o,prev,raw,col,steps,day){const N=v=>{const n=parseInt(String(v).replace(/[^\d]/g,''));return isFinite(n)&&n>0?n:null},P=o.plan=o.plan||{},st=o.brief.status,src=day?`재건축 소식 (${day.slice(0,7)})`:'재건축 소식';
+ const tot=N(col('총 세대수'))||N((col('대상').match(/\(([\d,]+)\s*(가구|세대)/)||[])[1]);if(tot)P.old=tot;
+ const m=z=='6'?null:raw.match(/최고\s*(\d+)층[·,\s]*([\d,]+)\s*(가구|세대)/),nu=N(col('신규 세대수'))||(m&&N(m[2])),fl=N(col('층 높이','최고 층'))||(m&&+m[1]);
+ if(nu&&nu!=P.neu){P.neu=nu;P.neuNote=src}if(fl&&fl!=P.fl){P.fl=fl;P.flNote=src}
+ const s=stepOf(st),up=prev.status!=null&&prev.status!==st;if(s!=null&&s!=o.now){o.now=s;const a=(o.dates||[]).slice();while(a.length<steps.length)a.push('');if(s>0&&/목표|예정|중|신청/.test(a[s-1]||'')){const key=steps[s-1].slice(0,4),q=histOf(raw).filter(r=>r[0]&&r[1].replace(/\s/g,'').includes(key.replace(/\s/g,''))).pop();a[s-1]=q?q[0]:''}o.dates=a;
+  if(up&&s>=3&&z!='6'&&!col('확인할 점'))o.check='투기과열지구에서는 매도인이 예외 요건에 맞아야 조합원 지위를 넘겨받을 수 있으니 먼저 확인하세요.'}
+ if(col('현재 상황'))o.memo=col('현재 상황');else if(up)o.memo='';
+ if(col('확인할 점'))o.check=col('확인할 점')}
+if(typeof module!='undefined'){module.exports=convert;convert.stepOf=stepOf;convert.compareData=compareData}
