@@ -69,6 +69,7 @@ function home(){
  <div class="un"><div class="wrap"><div class="zt" id="hz" role="group" aria-label="지도에서 볼 구역">${Z.map(z=>`<button type="button" data-z="${z}">${z}구역</button>`).join('')}</div><p class="note">구역 이름 아래 숫자는 최근 12개월 평균 지분평당가이며, 색이 진할수록 높습니다. 구역 모양은 서울시 도시계획사업 공간정보(2026년 9월) 기준이며, 한강과 도로, 역은 약도입니다. 정확한 경계는 고시도면으로 확인하세요.</p></div></div></section>
  <div class="zi" id="zi"></div>
  <section class="full" id="brief"></section>
+ ${ktBand('home')}
  ${dealTeaser()}
  ${budgetHTML()}
  <section id="index"><div class="ti"><h2>압구정 가격지수</h2><span>같은 단지, 같은 평형끼리 비교한 최근 3년 흐름</span></div><div id="hix"><p class="note">계산하는 중…</p></div><div class="btns"><button type="button" data-go="i">가격 인사이트 자세히 보기</button></div></section>
@@ -299,7 +300,7 @@ function askSection(z,full){
  ${a.length?'':'<p class="note">이 평형대에는 시세와 비교할 호가가 없습니다.</p>'}${a.length>10&&!AKB?`<button type="button" class="more" data-more="${full?0:1}">${full?'10개만 보기':`나머지 ${a.length-10}개 평형도 보기`}</button>`:''}
  <p class="note">평형이 작은 순서입니다. 점선이 같은 단지·평형의 오늘 환산 시세입니다. 환산 시세는 최근 3개월 실거래신고로 추정하므로, <b>가격이 빠르게 내릴 때는 실제보다 높게 나옵니다.</b> 막대가 왼쪽으로 길다고 모두 싼 매물은 아니며 저층, 세입자, 잔금 조건 때문일 수 있습니다. ${HOUSE} ${askSrc()}${no.length?`<br>거래가 거의 없어 시세를 계산하지 못한 평형: ${no.map(o=>`${o.nm} ${o.py}평 ${f2(o.ask)}억`).join(', ')}`:''}</p>
  ${tv(['구역','단지','평','집주인 최저','일반 최저','환산 시세','시세 대비','지분평당가'],all.slice().sort((x,y)=>x.py-y.py||x.z-y.z).map(o=>tr([o.z,o.nm,o.py,o.own==null?'-':f2(o.own),o.gen==null?'-':f2(o.gen),o.e?f2(o.e):'-',o.g==null?'-':pc(o.g),o.jp?o.jp.toFixed(2):'-'])))}`}
-/* 구역별 정보 : 최저매물호가 표 */
+/* 구역별 현황 : 최저매물호가 표 */
 function askTable(z){const a=AK().filter(o=>o.z==z);if(!a.length)return'<p class="note">최저매물호가 자료가 없습니다.</p>';
  return`<p class="note">금액 단위는 억입니다. 변동은 직전 조사${D.asks.prev?'('+D.asks.prev.slice(5).replace('-','/')+')':''}와 비교한 값입니다. ${HOUSE} ${askSrc()}${a.some(o=>o.yp)?`<br><b>${PNOTE}</b>`:''}</p>`+'<div class="at">'+table(['단지명','평','집주인<br>최저매물호가','변동','매매<br>약정','일반<br>최저매물호가','변동','환산<br>시세','시세<br>대비','지분<br>평당가','최근<br>실거래신고','계약일','총 투자금액'],a.map(o=>tr([o.nm,o.py,o.own==null?'매물 없음':`<b>${f2(o.own)}</b>`,o.own==null?'-':mv(o.oc),yakCell(o),o.gen==null?'매물 없음':f2(o.gen),o.gen==null?'-':mv(o.gc),o.e?f2(o.e):'-',o.g==null?'-':`<span class="${cls(o.g)}">${pc(o.g)}</span>`,o.jp?o.jp.toFixed(2):'-',o.last?f2(o.last[6]):'-',o.last?o.last[2]:'-',`<button type="button" class="lk" data-calc="${o.z}|${o.nm}|${o.py}">계산하기</button>`])))+'</div>'}
 /* 총 투자금액 : 최저매물호가를 매매가에 넣기 */
@@ -331,3 +332,20 @@ function legacyTab(key){
  const tax=key=='tax';$('#m').innerHTML=pageHead(tax?'부동산세금':'지위승계 체크',tax?'취득세, 보유세, 양도세, 입주권, 대체주택, 재초환 (2026.12.2 국회 통과 개정 세법 반영)':'조합원 지위승계(도정법 §39), 5년 재당첨 제한(§72)')+(tax?'':'<div class="vbar" id="vb" hidden></div>')+`<section class="fr"><p class="ld">불러오는 중…</p><iframe id="fr" class="em" title="${tax?'부동산세금 계산기':'지위승계 체크리스트'}" src="legacy.html?v=22#${key}"></iframe></section>`;
  $('#fr').onload=()=>{$('.fr').classList.add('ok');if(tax)return;const d=$('#fr').contentDocument,v=d.querySelector('#vText'),s=d.querySelector('#verdict');if(!v)return;
   const up=()=>{const b=$('#vb');if(!b)return;const re5=d.querySelector('.cksub-t.on');b.hidden=re5&&re5.dataset.ctab!='succ';b.className='vbar '+s.className;b.textContent='현재 판정 · '+v.textContent};up();new MutationObserver(up).observe(d.querySelector('#checkView'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']})}}
+
+/* ───────── 카톡 문의 ─────────
+   KT_URL 에 카카오톡 채널이나 오픈채팅 주소를 넣으면 버튼이 '카톡으로 바로 문의하기'로 바뀌어 바로 열린다 */
+const KT='압구정인사이드',KT_URL='';
+const ktIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.3 3.3-9.3 7.4 0 2.6 1.7 4.9 4.3 6.2l-.8 3.6 4.1-2.6c.6.1 1.1.1 1.7.1 5.2 0 9.3-3.3 9.3-7.3S17.200 3.500 12 3.500z" fill="currentColor"/></svg>';
+const ktMain=()=>KT_URL?`<a class="kb" href="${KT_URL}" target="_blank" rel="noopener">${ktIcon}카톡으로 바로 문의하기</a>`:`<button type="button" class="kb" data-kt="name">카톡 이름 복사</button>`;
+const ktHow=KT_URL?'버튼을 누르면 카카오톡 대화방이 열립니다.':`카카오톡 검색창에 <b>${KT}</b>를 입력하세요.`;
+const ktBand=w=>`<section class="full kt${w=='home'?' hm':''}" aria-label="카톡 문의"><div class="wrap"><div class="kl"><small>매수 상담</small><h2>카톡 문의는 <em>${KT}</em></h2><p>관심 있는 단지와 평형, 예산을 보내 주세요.<br>${ktHow}</p><div class="kbs">${ktMain()}<button type="button" class="kb2" data-kt="msg">문의 글 복사</button></div></div>
+ <div class="kc" aria-hidden="true"><div class="kh">${ktIcon}<b>${KT}</b></div><p class="me">신현대9차 35평 보고 있습니다.<br>예산에 맞는 매물이 있을까요?</p><p class="yo">네, 안녕하세요.<br>예산과 입주 계획을 알려 주시면<br>맞는 매물을 찾아 드리겠습니다.</p><span>대화 예시</span></div></div></section>`;
+// 보고 있던 화면에 맞춰 문의 글을 채워 준다
+function ktMsg(){const dl=tab=='deal'&&typeof DQ!='undefined',z=Z.includes(tab)?tab:dl&&DQ.z!='all'?DQ.z:'',c=dl&&DQ.c?DQ.c.replace('*','')+(DQ.p&&!DQ.p.includes('-')?' '+DQ.p+'평':''):'',p=dl&&!c&&DQ.p?dPyT(DQ.p):'';
+ return`압구정 매수 상담 문의드립니다.\n- 관심 구역: ${z?z+'구역':''}\n- 관심 단지·평형: ${c||p}\n- 예산: \n- 입주 또는 투자: `}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-kt]');if(t){copyText(t.dataset.kt=='name'?KT:ktMsg(),t);return}
+ const f=$('#ktf');if(!f)return;if(e.target.closest('#ktb')){const o=f.classList.toggle('open');$('#ktb').setAttribute('aria-expanded',o);$('#ktp').hidden=!o}else if(e.target.closest('#ktx')||!e.target.closest('#ktf')){f.classList.remove('open');$('#ktb').setAttribute('aria-expanded',false);$('#ktp').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#ktp')&&!$('#ktp').hidden){$('#ktp').hidden=true;$('#ktf').classList.remove('open');$('#ktb').setAttribute('aria-expanded',false);$('#ktb').focus()}});
+(()=>{const f=document.querySelector('footer'),d=document.createElement('div');d.id='ktbot';d.innerHTML=ktBand('');f.before(d);
+ const b=document.createElement('div');b.id='ktf';b.innerHTML=`<div id="ktp" role="dialog" aria-label="카톡 문의 안내" hidden><button type="button" id="ktx" aria-label="닫기">×</button><small>카톡 문의</small><strong>${KT}</strong><p>${ktHow}</p>${ktMain()}<button type="button" class="kb2" data-kt="msg">문의 글 복사</button><a href="tel:01021320815">전화 상담 010-2132-0815</a></div><button type="button" id="ktb" aria-expanded="false" aria-controls="ktp">${ktIcon}<span><small>카톡 문의</small>${KT}</span></button>`;document.body.append(b)})();
