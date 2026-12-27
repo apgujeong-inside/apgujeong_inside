@@ -1,10 +1,17 @@
 /* ───── 메뉴 묶음, 평형별 한 장, 내 예산, 매수 조건 ───── */
 const BASE=location.pathname.replace(/[^/]*$/,''),SHELL=()=>(location.pathname.match(/\/([a-z]+\d*-\d+)\.html$/)||[])[1]||''; // 평형 페이지(sh12-35.html)로 들어오면 그 평형을 연다
-const SUBS={sise:[['sise','시세·매물'],['deal','거래 검색'],['i','가격 흐름']],z:[['z','재건축 현황'],['c','구역별 조건 비교']],cond:[['cond','살 때 확인할 것'],['check','조합원 자격'],['tax','세금 계산']]};
+const SUBS={sise:[['sise','시세·매물'],['deal','매매검색'],['i','가격 흐름'],['deal-zone','구역별 인사이트'],['deal-info','인포그래픽']],z:[['z','재건축 현황'],['c','구역별 조건 비교']],cond:[['cond','살 때 확인할 것'],['check','조합원 자격'],['tax','세금 계산']]};
+/* 상단 메뉴 : 마우스를 올리면 하위 메뉴가 펼쳐진다. 화면이 좁거나 손가락으로 쓰는 기기에서는 화면 안의 탭으로 고른다 */
+const DROP={b:[['b','약정과 최저매물호가','top'],['b','구역별 시세','sihome'],['brief','달력으로 보기'],['news','재건축 소식'],['index','압구정 가격지수']],budget:[['budget','예산으로 평형 찾기'],...['2','3','4','5'].map(z=>[z,z+'구역 총 투자금액','s4'])],z:[...SUBS.z,...'123456'.split('').map(z=>[z,z+'구역'])]};
+let NVS='';
+function navDraw(nk,cur){const n=$('#nav'),hv=$('#nav .nv:hover');NVS=hv?hv.dataset.g:'';n.classList.toggle('shut',!!NVS);
+ n.innerHTML=tabs.map(([k,t])=>`<div class="nv" data-g="${k}"><button type="button" data-t="${k}" class="tp1${k==nk?' on':''}"${k==nk?' aria-current="page"':''}>${t}</button><div class="dd" role="group" aria-label="${t} 하위 메뉴">${(DROP[k]||SUBS[k]).map(([q,x,at])=>`<button type="button" data-go="${q}"${at?` data-at="${at}"`:''} class="${q==cur&&!at?'on':''}">${x}</button>`).join('')}</div></div>`).join('')}
+addEventListener('DOMContentLoaded',()=>{const n=$('#nav');n.addEventListener('pointerover',e=>{const g=e.target.closest('.nv');if(g&&g.dataset.g!=NVS){NVS='';n.classList.remove('shut')}});n.addEventListener('pointerleave',()=>{NVS='';n.classList.remove('shut')});n.addEventListener('focusin',()=>{if(n.matches(':focus-within')&&document.activeElement.matches(':focus-visible'))n.classList.remove('shut')})});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#nav').classList.add('shut')});
 const GRP=k=>isPlan(k)||k=='sise'||k=='i'||k.startsWith('deal')?'sise':Z.includes(k)||k=='c'?'z':k=='check'||k=='tax'?'cond':k;
-const TITLE={b:'압구정 재건축 시세와 매매약정',sise:'시세·매물',deal:'거래 검색','deal-zone':'구역별 인사이트','deal-info':'거래 인포그래픽',i:'가격 흐름',budget:'내 예산으로 찾기',z:'재건축 현황',c:'구역별 조건 비교',cond:'살 때 확인할 것',check:'조합원 자격',tax:'세금 계산'};
-function subNav(k){const g=GRP(k),s=SUBS[g];document.title=(isPlan(k)?planOf(k).t+' 시세':Z.includes(k)?k+'구역 재건축 현황':TITLE[k]||'')+' | 압구정 인사이드';if(!s)return;const on=k.startsWith('deal')?'deal':Z.includes(k)?'z':isPlan(k)?'sise':k;
- $('#m').insertAdjacentHTML('afterbegin',`<div class="subn" role="group" aria-label="${tabs.find(t=>t[0]==g)[1]} 안의 화면">${s.map(([q,t])=>`<button type="button" data-go="${q}" class="${q==on?'on':''}"${q==on?' aria-current="page"':''}>${t}</button>`).join('')}</div>`)}
+const TITLE={b:'압구정 재건축 시세와 매매약정',sise:'시세·매물',deal:'매매검색','deal-zone':'구역별 인사이트','deal-info':'거래 인포그래픽',i:'가격 흐름',budget:'내 예산으로 찾기',z:'재건축 현황',c:'구역별 조건 비교',cond:'살 때 확인할 것',check:'조합원 자격',tax:'세금 계산'};
+function subNav(k){const g=GRP(k),s=SUBS[g];document.title=(isPlan(k)?planOf(k).t+' 시세':Z.includes(k)?k+'구역 재건축 현황':TITLE[k]||'')+' | 압구정 인사이드';if(!s)return;const on=Z.includes(k)?'z':isPlan(k)?'sise':k;
+ $('#m').insertAdjacentHTML('afterbegin',`<div class="subn" role="group" aria-label="${tabs.find(t=>t[0]==g)[1]} 안의 화면">${s.map(([q,t])=>`<button type="button" data-go="${q}" class="${q==on?'on':''}"${q==on?' aria-current="page"':''}>${t}</button>`).join('')}</div>`);const o=$('.subn .on');if(o)$('.subn').scrollLeft=o.offsetLeft-$('.subn').offsetLeft-40}
 /* 평형마다 짧은 주소 : 신현대12차 35평 = sh12-35 */
 const CXC=[['미성','ms'],['신현대','sh'],['현대','hd'],['한양','hy']],slug=(nm,py)=>(nm=='현대65동'?'hd65':nm=='대림빌라트'?'dlv':nm=='현대빌라트'?'hdv':(m=>m?(CXC.find(c=>c[0]==m[1])||['','x'])[1]+m[2]:'x')(nm.match(/^(신현대|현대|미성|한양)(\d+)차$/)))+'-'+py;
 function planOf(k){const m=String(k).match(/^(dlv|hdv|(?:ms|sh|hd|hy)\d+)-(\d+)$/);if(!m||typeof D=='undefined'||!D)return null;const c=m[1],nm=c=='dlv'?'대림빌라트':c=='hdv'?'현대빌라트':c=='hd65'?'현대65동':CXC.find(x=>x[1]==c.slice(0,2))[0]+c.slice(2)+'차',py=+m[2],o=AK().find(o=>o.nm==nm&&o.py==py),d=o?null:FIND().find(o=>o.nm==nm&&o.py==py);return o||d?{nm,py,z:(o||d).z,o,t:nm+' '+py+'평'}:null}

@@ -307,12 +307,24 @@ ol.hs li::before{content:'';position:absolute;left:138px;top:6px;width:10px;heig
 @media(max-width:760px){.map.tp svg text.zn{font-size:50px}.tp{padding:0 0 22px}.plc{grid-template-columns:minmax(0,1fr);gap:22px}.ckl,.cd4{grid-template-columns:minmax(0,1fr);gap:14px}.bst{grid-template-columns:repeat(3,minmax(0,1fr))}.zpl>div{grid-template-columns:minmax(0,1fr);gap:8px}.zpl span{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.zpl button{min-width:0;padding:7px 4px}.ckz li{grid-template-columns:minmax(0,1fr);gap:6px}}
 @media(max-width:600px){#nav{gap:0;justify-content:space-between;overflow:visible}#nav button{font-size:15px}.subn{gap:0;margin-top:6px}.subn button{flex:1 1 auto;font-size:14px;height:46px}.subn+.pgh{padding-top:22px}.tpr>div{padding:12px 14px 4px}.tpr .p>b{font-size:20px}.tpz b{font-size:17px}.plh .shr{margin:8px 0 0}.plsz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.plsz button{min-width:0;padding:0}.pltalk{padding:22px 18px!important}.pltalk .btns a{flex:1 1 100%}.cdc,.ckl li{padding:18px 16px}.pls{padding-top:22px}}
 @media(max-width:370px){#nav button{font-size:13px}.subn button{font-size:13px}}
+
+/* v150 : 하위 메뉴, 매매검색 목록 위로 */
+.nv{position:relative;display:flex;align-items:center}.dd{display:none}
+@media(hover:hover) and (min-width:901px){#nav{align-self:stretch}.nv:hover .dd,.nv:focus-within .dd{display:grid}#nav.shut .dd{display:none}
+.dd{position:absolute;top:100%;left:50%;transform:translateX(-50%);min-width:190px;background:var(--card);border:1px solid var(--ink);padding:8px 0;z-index:20;box-shadow:0 10px 24px rgba(14,59,54,.14)}#nav .dd button{border:0;border-radius:0;background:none;padding:11px 22px;font-size:15px;font-weight:500;text-align:left;color:var(--ink);white-space:nowrap}#nav .dd button:hover,#nav .dd button:focus-visible{background:var(--l1);color:var(--num)}#nav .dd button.on{color:var(--num);font-weight:700}}
+#kind{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#dv .us input{height:52px;font-size:17px;background:var(--card)}#dv .umsg:empty{height:0;margin:0!important}#dv .umsg{margin:0 0 10px!important}#dv .qk{margin:10px 0 14px}#dv .qb{padding:16px 18px 18px;margin-bottom:22px}#dv #dt button{height:46px}#dv .qb .seg button{height:44px}#dv #dz button{height:42px;padding:0}#dst{padding-top:44px;scroll-margin-top:calc(var(--hh) - 10px)}.subn{overflow-x:auto;scrollbar-width:none}.subn button{flex:none}
+@media(max-width:900px){#nav .nv{flex:none}#dv .fs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#nav button{font-size:14px}.subn{gap:14px;justify-content:space-between}.subn button{flex:none;font-size:13.5px}#kind{grid-template-columns:repeat(6,minmax(0,1fr))!important}#kind button{grid-column:span 2;padding:0;font-size:14px}#kind button:nth-child(n+4){grid-column:span 3}#dv #dt{grid-template-columns:repeat(6,minmax(0,1fr))}#dv #dt button,#dv #dt button:first-child{grid-column:span 2;height:44px;font-size:13px}#dv #dt button:nth-child(n+4){grid-column:span 3}#dv #dt small{font-size:12px;margin-left:4px}#dv .qb{padding:12px}#dv .fs{gap:8px}#dv .fs select{height:42px;padding:0 4px;font-size:13px}#dv .fs label{font-size:12px}#dv #dz button{height:38px}}
+.pgh.fd{padding:18px 0 14px}.pgh.fd h1{font-size:34px}#dv .us input{height:50px}#dv .us{margin:0}#dv .qk button{padding:6px 12px}#dv .fs select{height:42px}#dv .qb .seg{margin-bottom:8px}#dv .qb{margin-bottom:18px;padding:14px 16px 16px}#dRes>.rs{margin-bottom:4px}
+@media(max-width:600px){.pgh.fd{padding:14px 0 10px}.pgh.fd h1{font-size:27px}.pgh.fd p,.pgh.fd .as{display:none}#dv{display:flex;flex-direction:column}#dv>*{min-width:0}#dv .qk{order:9;margin-top:26px}#dv .qb{margin-top:8px}.subn{gap:9px}.subn button{font-size:13px}}
+@media(max-width:380px){#nav button{font-size:13px}#dv #dt small{display:none}}@media(max-width:340px){#nav button{font-size:12px}}
 </style></head><body>
 <header><a class="brand" href="#" data-go="b">압구정 인사이드</a><nav id="nav" aria-label="메뉴"></nav><div class="act"><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener" aria-label="네이버 블로그">블로그</a></div></header>
 <main id="m"><p>데이터를 불러오는 중…</p></main>
 <div class="wrap"><aside class="disc" id="disc"></aside><div class="util"><button id="mode" type="button">밝게 / 어둡게</button><span id="adm" hidden>관리자용</span></div></div>
 <footer><div class="wrap ft"><div class="nm"><small>APGUJEONG INSIDE</small><strong>압구정 <em>인사이드</em><br>공인중개사사무소</strong><p><i></i>대표 오정훈</p></div><div class="ct"><a class="n" href="tel:01021320815">010-2132-0815</a><span>서울 강남구 도산대로34길 36</span><span class="r">등록번호 11680-2026-00312</span><a href="https://blog.naver.com/apgujeong_sinsa" target="_blank" rel="noopener">네이버 블로그 바로가기</a></div></div></footer>
-<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=130"></script><script src="deal.js?v=130"></script><script src="plan.js?v=130"></script>
+<script src="insight.js?v=22"></script><script src="kakao.js?v=51"></script><script src="views.js?v=150"></script><script src="deal.js?v=150"></script><script src="plan.js?v=150"></script>
 <script>
 let D,tab='1';const $=s=>document.querySelector(s),Z='123456'.split('');
 const f=(n,p=2)=>n==null||!isFinite(n)?'-':(+n).toLocaleString('ko-KR',{maximumFractionDigits:p});
@@ -342,7 +354,7 @@ function zone(z){
  `<div class="kpi four">${K('총 세대수',f(pl.old)+'세대','현재 아파트 기준')}${K('신규 세대수',pl.neu?f(pl.neu)+'세대':'미정',pl.neuNote)}${K('층 높이',pl.fl?'최고 '+pl.fl+'층':'미정',pl.flNote)}${K('사업단계',zst(z)||S.steps[cur],zst(z)?'마지막으로 마친 단계: '+(st.now?S.steps[cur]:'없음'):curNote)}</div>`+
  sec('1. 재건축 진행 상황',stageHead(z)+`<ol class="stp">${S.steps.map((s,i)=>i<from||i>=from+6?'':`<li class="${i<st.now?'done ':''}${i==cur?'now':''}">${dots(i)}${i==cur?'● ':''}${s}<small>${(st.dates||[])[i]||(i<=cur?(st.now?'완료 · 날짜 확인 중':'진행 중'):'-')}</small></li>`).join('')}</ol>${from?`<p class="note">이전 단계(${S.steps.slice(0,from).join(' · ')})는 완료</p>`:''}<p class="note">${S.asof} 기준. 짙은 녹색 선은 이미 마친 단계이고, ●는 ${st.now?'마지막으로 마친':'지금 진행 중인'} 단계입니다.</p>`+(st.schedule?'<div id="tip">점에 마우스를 올리거나 누르면 추진 일정이 보입니다. (예정 일정이며 변경될 수 있습니다)</div>':'')+stageBody(z)+'<p class="note">보도와 공고를 정리한 내용으로, 목표 일정은 바뀔 수 있습니다. 중요한 결정 전에는 조합과 강남구청에 확인하세요.</p>')+
  sec('2. 기본정보',`<div class="row pick"><label>평형<select id="py"></select></label><label>단지<select id="cx"></select></label><label>동<select id="dg"></select></label><label>호<select id="ho"></select></label><div id="info"></div></div><div id="rank"></div>`)+
- sec('3. 매매 데이타 조회',`<p class="note alld">여섯 구역을 한 번에 보려면 <button type="button" class="lk" data-dq="z=${z}">거래 검색으로 찾기</button></p><div class="row" id="kind"><button data-k="d" class="on">실거래신고</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button><button data-k="a">최저매물호가</button></div><div class="row" id="flt"><details id="fcx"><summary>단지 전체</summary><div></div></details><details id="fpy"><summary>평형 전체</summary><div></div></details><details id="fdg"><summary>동 전체</summary><div></div></details><details id="fln"><summary>대지지분 전체</summary><div></div></details></div><div id="list"></div>`)+
+ sec('3. 매매 데이타 조회',`<p class="note alld">여섯 구역을 한 번에 보려면 <button type="button" class="lk" data-dq="z=${z}">매매검색으로 찾기</button></p><div class="row" id="kind"><button data-k="e" class="on">전체</button><button data-k="d">실거래신고</button><button data-k="p">토지거래허가</button><button data-k="y">매매약정</button><button data-k="a">최저매물호가</button></div><div class="row" id="flt"><details id="fcx"><summary>단지 전체</summary><div></div></details><details id="fpy"><summary>평형 전체</summary><div></div></details><details id="fdg"><summary>동 전체</summary><div></div></details><details id="fln"><summary>대지지분 전체</summary><div></div></details></div><div id="list"></div>`)+
  sec('4. 예상 총 투자금액(억)',calcHTML(z));
  const set=(id,vals,lab=x=>x)=>{const e=$(id),old=e.value;e.innerHTML=opt(vals.map(v=>[v,lab(v)]),old)};
  const uniq=a=>[...new Set(a)].sort((a,b)=>String(a).localeCompare(b,'ko',{numeric:true}));
@@ -366,12 +378,13 @@ function zone(z){
     fill('#fln',g.map(d=>d[9]).filter(Boolean),'평',lp);const N=sel['#fln'],r=g.filter(d=>!N.size||N.has(String(d[9])));
 $('#list').innerHTML=`<div class="rs zc1"><b>${f(r.length)}건</b><span>${z}구역 실거래신고</span>${Object.values(sel).some(x=>x.size)?'<span class="r"><button type="button" class="lk" id="rst">검색조건 지우기</button></span>':''}</div><div id="zl"></div><p class="note">제목을 누르면 정렬됩니다. ${TNOTE} 등락은 같은 단지·평형의 직전 거래와 비교하며, 해제된 거래와 해제 후 재신고된 거래는 비교에서 뺐습니다.</p><div id="ch"></div>`;zList($('#zl'),r.map(dRec),'d');dealChart(r,Object.keys(sel).map(i=>$(i+' summary').textContent).filter(t=>!t.endsWith('전체')).map(t=>t.replace(/^(단지|평형|동|대지지분) /,'')).join(' · ')||z+'구역 전체',D.pledges.filter(p=>p[0]==z&&p[6]&&p[3]&&!/해지|취소/.test(p[7])&&(!C.size||C.has(p[1]))&&(!P.size||P.has(String(p[3])))&&(!G.size||G.has(String(p[4])))&&(!N.size||N.has(String(p[10])))));if($('#rst'))$('#rst').onclick=()=>{Object.values(sel).forEach(x=>x.clear());draw()}};
    Object.keys(sel).forEach(id=>$(id).onchange=e=>{const t=e.target;t.checked?sel[id].add(t.value):sel[id].delete(t.value);draw()});draw()}
-  else if(k=='a'){$('#list').innerHTML=askTable(z)}
+  else if(k=='e'){const a=DR().filter(r=>r.z==z);$('#list').innerHTML=`<div class="rs zc1"><b>${f(a.length)}건</b><span>${z}구역 실거래신고, 토지거래허가, 매매약정</span></div><div id="zl"></div><p class="note"><b>${PNOTE}</b> 토지거래허가 자료에는 평형과 금액이 없습니다. 제목을 누르면 정렬됩니다. ${TNOTE}</p>`;zList($('#zl'),a,'e',4)}
+ else if(k=='a'){$('#list').innerHTML=askTable(z)}
   else if(k=='p'){const all=D.permits.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2])),bok=r=>String(r[5]).includes('복지편익');
    const show=only=>{const a=all.filter(r=>!only||bok(r)||r[4]=='no');$('#ptb').innerHTML='<div class="pt">'+table(['날짜','단지명','처분','이용목적','주소'],a.map(r=>tr([sd8(r[2]),'<b>'+r[1]+'</b>',r[4]=='no'?'<b class="up">불허가</b>':r[4]=='cancel'?'취소':'허가',bok(r)?'복지편익시설':'',r[6]||''])))+'</div>'};
    $('#list').innerHTML=`<p class="note"><label class="inl"><input type="checkbox" id="only"> 복지편익시설·불허가 건만 보기</label></p><div id="ptb"></div>`;$('#only').onchange=e=>show(e.target.checked);show(false)}
   else{const a=D.pledges.filter(r=>r[0]==z).slice().sort((a,b)=>b[2].localeCompare(a[2]));$('#list').innerHTML=`<div class="rs zc1"><b>${f(a.length)}건</b><span>${z}구역 매매약정</span></div><div id="zl"></div>${pledgeNote(a)}<div id="ch"></div>`;zList($('#zl'),a.map(dRec),'y');pledgeDeals(z,a)}};
- $('#kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...$('#kind').children].forEach(b=>b.classList.toggle('on',b==e.target));list(k)};list('d');
+ $('#kind').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[...$('#kind').children].forEach(b=>b.classList.toggle('on',b==e.target));list(k)};const k0=PRE?'d':'e';[...$('#kind').children].forEach(b=>b.classList.toggle('on',b.dataset.k==k0));list(k0);
  calcRun(z);bindNews(z);
 }
 function calcHTML(z){const c=D.calc['z'+z],I=c?c.init:{loan:'',rate:'',years:5};
@@ -428,12 +441,12 @@ function compare(){
   '<p class="note">"평형 없음"은 그 구역에 해당 평형대 세대가 없다는 뜻입니다. 괄호는 거래 건수, 해제 거래는 제외합니다. 노란 막대는 비교값이 가장 낮은 구역입니다. 최근 두 달은 신고가 덜 끝나 건수가 적을 수 있습니다. 건수가 적으면 평균이 크게 흔들리고, 동·층·분담금 차이는 반영되지 않습니다.</p>'};
  $('#band').onchange=$('#met').onchange=run;$('#cpm').onclick=e=>{const m=e.target.dataset.m;if(m){CPM=m;run()}};run();fitRun();
 }
-const tabs=[['b','오늘의 압구정'],['sise','시세'],['budget','내 예산'],['z','구역 비교'],['cond','매수 조건']];
+const tabs=[['b','오늘의 압구정'],['sise','시세·매매'],['budget','내 예산'],['z','구역 비교'],['cond','매수 조건']];
 let PRE=null; // PRE: 검색에서 넘어온 단지·평형
 const KEYS=['b','sise','z','deal','deal-zone','deal-info',...Z,'i','c','tax','check','budget','cond'],SEC=['brief','index','news'],
  fromHash=()=>{const[k,q]=decodeURIComponent(location.hash.slice(1)).split('?');if(k=='deal'&&q)dealParse(q);if(k=='sise'&&q)siseParse(q);return k=='zones'?'z':KEYS.includes(k)||SEC.includes(k)||isPlan(k)?k:!k&&isPlan(SHELL())?SHELL():'b'};
 function go(k,at,pop){if(SEC.includes(k))return go('b',k,pop);const same=tab==k&&$('#m').dataset.k==k;tab=k;$('#m').dataset.k=k;const nk=GRP(k);
- $('#nav').innerHTML=tabs.map(([k,t])=>`<button type="button" data-t="${k}" class="${k==nk?'on':''}"${k==nk?' aria-current="page"':''}>${t}</button>`).join('');
+ navDraw(nk,k);
  if(!pop&&!same)history.pushState(null,'',BASE+location.search+(k=='b'?'':'#'+k)); // 화면마다 주소가 생겨 바로 공유하고, 뒤로 가기도 된다
  if(k=='b'){if(!same||!$('#brief'))home()}else if(k=='z')zoneAll();else if(Z.includes(k))zone(k);else if(k=='sise')sisePage();else if(k.startsWith('deal'))dealPage(k.slice(5)||'find');else if(k=='i')insight();else if(k=='c')compare();else if(k=='budget')budgetPage();else if(k=='cond')condPage();else if(isPlan(k))planPage(k);else legacyTab(k);
  if(!$('.subn'))subNav(k);
