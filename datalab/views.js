@@ -77,9 +77,9 @@ function home(){
  <div class="find"><label for="q">어느 단지, 몇 평을 찾으세요?</label><form id="qf"><input id="q" type="text" autocomplete="off" enterkeyhint="search" placeholder="신현대9차 35평"><button type="submit">찾기</button></form><div id="hits" hidden></div></div>${pulse()}${freshBar()}</div>
  ${topSide()}</div></section>
  <section class="pls"><p class="note"><b>${PNOTE}</b> 최저매물호가는 집주인 매물을 먼저, 없으면 일반 매물을 보여 줍니다. ${AK().length?askSrc():''}</p></section>
+ <section class="full" id="brief"></section>
  <section id="sihome"><div class="ti"><h2>구역별 시세</h2><span>평형을 누르면 가격 흐름, 총 투자금액, 일정이 한 화면에 나옵니다</span></div><div class="zt" id="hz" role="group" aria-label="구역 선택">${Z.map(z=>`<button type="button" data-z="${z}">${z}구역</button>`).join('')}</div><div id="zpl"></div><div class="zi" id="zi"></div></section>
  ${budgetStrip()}
- <section class="full" id="brief"></section>
  ${NEWS(()=>1).length?`<section id="news"><div class="ti"><h2>재건축 소식</h2><span>${D.stages.asof} 기준 · 제목을 누르면 내용이 나옵니다</span></div>${newsList(NEWS(n=>n.z!='0').slice(0,6),1)}</section>`:''}
  <section id="index"><div class="ti"><h2>압구정 가격지수</h2><span>같은 단지, 같은 평형끼리 비교한 최근 3년 흐름</span></div><div id="hix"><p class="note">계산하는 중…</p></div><div class="btns"><button type="button" data-go="i">가격 흐름 자세히 보기</button></div><p class="note">맨 위 지도의 금액은 구역마다 가장 낮은 매물의 호가이고, 색은 최근 12개월 평균 지분평당가가 높을수록 진합니다. 구역 모양은 서울시 도시계획사업 공간정보(2026년 9월) 기준이며, 한강과 도로, 역은 약도입니다. 정확한 경계는 고시도면으로 확인하세요.</p></section>`;
  const pick=z=>{if(!z)return;HZ=z;document.querySelectorAll('#hz button').forEach(b=>{b.classList.toggle('on',b.dataset.z==z);b.setAttribute('aria-pressed',b.dataset.z==z)});document.querySelectorAll('.zg').forEach(g=>g.classList.toggle('on',M&&g.dataset.z==z));$('#zpl').innerHTML=zonePlans(z);zoneInfo(z)};let M=0;

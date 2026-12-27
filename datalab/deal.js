@@ -294,9 +294,9 @@ function fitRun(){if(!$('#fit'))return;
  $('#v1').onchange=e=>{FV[0]=e.target.value;draw()};$('#v2').onchange=e=>{FV[1]=e.target.value;draw()};draw()}
 
 /* ───── 시세·매물 : 손님이 가장 먼저 묻는 "지금 얼마예요?" (첫 화면 요약과 별도 메뉴가 함께 쓴다) ───── */
-const SS0={z:'all',c:'',p:'',s:'zn'};let SS={...SS0},SSN=30;
+const SS0={z:'all',c:'',p:'',s:'zn'};let SS={...SS0},SSN=20;
 const SSORT=[['zn','구역 · 단지 순'],['lo','최저매물호가 낮은 순'],['g','최근 신고보다 많이 내린 순'],['jl','지분평당가 낮은 순'],['hi','최저매물호가 높은 순']];
-const siseParse=q=>{const o={...SS0};q.split('&').forEach(s=>{const[k,v]=s.split('=');if(k in o&&v!=null)o[k]=v});if(!Z.includes(o.z))o.z='all';if(!SSORT.some(x=>x[0]==o.s))o.s='zn';if(!/^\d+(-\d+)?$/.test(o.p))o.p='';if(!AK().some(a=>a.nm==o.c))o.c='';SS=o;SSN=30};
+const siseParse=q=>{const o={...SS0};q.split('&').forEach(s=>{const[k,v]=s.split('=');if(k in o&&v!=null)o[k]=v});if(!Z.includes(o.z))o.z='all';if(!SSORT.some(x=>x[0]==o.s))o.s='zn';if(!/^\d+(-\d+)?$/.test(o.p))o.p='';if(!AK().some(a=>a.nm==o.c))o.c='';SS=o;SSN=20};
 const siIn=(o,p)=>{if(!p)return true;const[a,b]=p.includes('-')?dRange(p):[+p,+p];return o.py>=a&&o.py<=b};
 const siRows=S=>AK().filter(o=>(S.z=='all'||o.z==S.z)&&(!S.c||o.nm==S.c)&&siIn(o,S.p));
 const siSort=(a,s)=>{const n=(k,d)=>(x,y)=>x[k]==null?(y[k]==null?0:1):y[k]==null?-1:d*(x[k]-y[k]),zn=(x,y)=>x.z-y.z||x.nm.localeCompare(y.nm,'ko',{numeric:true})||x.py-y.py;return[...a].sort((x,y)=>(s=='lo'?n('ask',1):s=='hi'?n('ask',-1):s=='g'?n('g',1):s=='jl'?n('jp',1):zn)(x,y)||zn(x,y))};
@@ -340,16 +340,16 @@ function zonePlans(z){const g={};FIND().filter(o=>o.z==z).forEach(o=>(g[o.nm]=g[
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ss]');if(b){siseParse(b.dataset.ss);go('sise')}});
 /* 시세·매물 메뉴 */
 function sisePage(){
- $('#m').innerHTML=pageHead('시세·매물','구역, 단지, 평형별 최저매물호가와 매매약정')+(AK().length?`<div class="qb siq">${siForm('sq',SS,1)}</div><div id="sr"></div>`:'<p class="note">최저매물호가 자료가 없습니다.</p>');if(!AK().length)return;
+ $('#m').innerHTML=pageHead('시세·매물','구역, 단지, 평형별 최저매물호가와 매매약정').replace('class="pgh"','class="pgh fd"')+(AK().length?`<div class="qb siq">${siForm('sq',SS,1)}</div><div id="sr"></div>`:'<p class="note">최저매물호가 자료가 없습니다.</p>');if(!AK().length)return;
  const draw=()=>{siFix(SS);siOpts('sq',SS);const a=siSort(siRows(SS),SS.s),q=Object.keys(SS0).filter(k=>SS[k]!==SS0[k]).map(k=>k+'='+SS[k]).join('&'),low=siSort(a,'lo')[0],g=a.filter(o=>o.g!=null),un=g.filter(o=>o.g<0),best=siSort(un,'g')[0],K=(t,v,s)=>`<div><small>${t}</small><b>${v}</b><span>${s||''}</span></div>`,lb=[SS.z=='all'?'압구정 전체':SS.z+'구역',SS.c,SS.p&&dPyT(SS.p)].filter(Boolean).join(' · ');
   if(tab=='sise')history.replaceState(null,'',BASE+location.search+'#sise'+(q?'?'+q:''));
-  $('#sr').innerHTML=`<div class="rs"><b>${a.length}개 평형</b><span>${lb}</span><span class="r">${q?'<button type="button" class="lk" id="sx">조건 지우기</button>':''}<button type="button" class="lk" id="sl">이 조회 주소 복사</button></span></div>`+(a.length==1?siCard(a[0],1)+'<div id="ch"></div>':
-   `<div class="kpi four">${K('가장 낮은 매물',f2(low.ask)+'억',`${low.nm} ${low.py}평 (${low.src})`)}${K('최저매물호가 범위 (억)',`${f2(low.ask)}~${f2(Math.max(...a.map(o=>o.ask)))}`,'평형마다 집주인 매물 먼저')}${K('최근 신고보다 낮은 평형',g.length?`${un.length}/${g.length}개`:'-','1년 안의 마지막 신고')}${K('가장 많이 내린 매물',best?pc(best.g):'없음',best?`최근 신고 대비 · ${best.nm} ${best.py}평`:'')}</div>
-   ${SS.c?'':`<h2 class="lt">${SS.z=='all'?'구역':'단지'}과 평형대로 보기<small>칸을 누르면 그 조건으로 좁혀집니다</small></h2><div id="sm"></div>`}<h2 class="lt">평형별 매물과 약정<small>단지 이름을 누르면 가격 흐름이 나옵니다</small></h2>${siTable(a.slice(0,SSN))}${a.length>SSN?`<button type="button" class="more" id="sn">${a.length-SSN}개 더 보기</button>`:''}`)+siNote()+(a.length>1&&a.slice(0,SSN).some(o=>o.yp)?`<p class="note">${PNOTE}</p>`:'');
+  $('#sr').innerHTML=(a.length==1?'':'<h2 class="lt lt0">평형별 매물과 매매약정<small>단지 이름을 누르면 가격 흐름과 총 투자금액이 나옵니다</small></h2>')+`<div class="rs"><b>${a.length}개 평형</b><span>${lb}</span><span class="r">${q?'<button type="button" class="lk" id="sx">조건 지우기</button>':''}<button type="button" class="lk" id="sl">이 조회 주소 복사</button></span></div>`+(a.length==1?siCard(a[0],1)+'<div id="ch"></div>'+siNote():
+   `${siTable(a.slice(0,SSN))}${a.length>SSN?`<button type="button" class="more" id="sn">${a.length-SSN}개 더 보기</button>`:''}${a.slice(0,SSN).some(o=>o.yp)?`<p class="note"><b>${PNOTE}</b></p>`:''}${siNote()}
+   ${SS.c?'':`<h2 class="lt">${SS.z=='all'?'구역':'단지'}과 평형대로 보기<small>칸을 누르면 그 조건으로 좁혀집니다</small></h2><div id="sm"></div>`}<div class="kpi four sk">${K('가장 낮은 매물',f2(low.ask)+'억',`${low.nm} ${low.py}평 (${low.src})`)}${K('최저매물호가 범위 (억)',`${f2(low.ask)}~${f2(Math.max(...a.map(o=>o.ask)))}`,'평형마다 집주인 매물 먼저')}${K('최근 신고보다 낮은 평형',g.length?`${un.length}/${g.length}개`:'-','1년 안의 마지막 신고')}${K('가장 많이 내린 매물',best?pc(best.g):'없음',best?`최근 신고 대비 · ${best.nm} ${best.py}평`:'')}</div>`);
   const mx=()=>{if($('#sm'))$('#sm').innerHTML=dMx(siRows({...SS,p:''}).map(o=>({z:o.z,nm:o.nm,py:o.py,amt:o.ask,g:o.g,jp:o.jp})),SS.z,'a')};mx();
   if(a.length==1){const o=a[0],d=D.deals.filter(r=>r[1]==o.nm&&r[3]==o.py);CHP='m';dealChart(d,`${o.nm} ${o.py}평`,(D.pledges||[]).filter(p=>p[1]==o.nm&&p[3]==o.py&&p[6]&&!/해지|취소/.test(p[7])))}
-  $('#sr').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mk){MXK=b.dataset.mk;mx();const n=$(`#sm [data-mk="${MXK}"]`);if(n)n.focus({preventScroll:true})}else if(b.dataset.mz){SS.z=b.dataset.mz;SS.p=b.dataset.mp;if(b.dataset.mc)SS.c=b.dataset.mc;SSN=30;draw();$('#sr').scrollIntoView({block:'start'})}else if(b.id=='sn'){SSN+=50;draw()}else if(b.id=='sx'){Object.assign(SS,SS0);draw()}else if(b.id=='sl')copyText(location.href,b)}};
- siBind('sq',SS,()=>{SSN=30;draw()});draw()}
+  $('#sr').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mk){MXK=b.dataset.mk;mx();const n=$(`#sm [data-mk="${MXK}"]`);if(n)n.focus({preventScroll:true})}else if(b.dataset.mz){SS.z=b.dataset.mz;SS.p=b.dataset.mp;if(b.dataset.mc)SS.c=b.dataset.mc;SSN=20;draw();$('#sr').scrollIntoView({block:'start'})}else if(b.id=='sn'){SSN+=50;draw()}else if(b.id=='sx'){Object.assign(SS,SS0);draw()}else if(b.id=='sl')copyText(location.href,b)}};
+ siBind('sq',SS,()=>{SSN=20;draw()});draw()}
 
 /* ───── 재건축 현황 : 여섯 구역 전체 ───── */
 function zoneAll(){
